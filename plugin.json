@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dark-ai-examples",
+  "version": "1.0.0",
+  "description": "Estimate DarkAPI text costs and plan DarkGen product shots with offline examples.",
+  "repository": "https://github.com/agent-n41/dark-ai-examples"
+}

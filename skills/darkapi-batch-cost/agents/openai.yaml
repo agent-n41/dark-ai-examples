@@ -1,0 +1,3 @@
+interface:
+  display_name: "DarkAPI batch cost"
+  short_description: "Compare token budgets against a dated price table"

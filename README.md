@@ -6,19 +6,47 @@ Start with a local test or a public endpoint before paying for a model request.
 | --- | --- |
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
-| Configure a client | [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
+| Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
 | Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
 | Compare model costs offline | [Downloadable calculator](#compare-two-reply-lengths) |
+| Give a coding assistant an offline task | [Budget a batch or plan a product gallery](#try-an-offline-skill) |
 | Check three product briefs for extraction errors | [Offline scoring script](brief-check/) |
 | Plan a product gallery | [Six-shot CSV](darkgen-shot-list.csv) · [Brief builder and n8n](#prepare-a-product-photo-without-generating-one) |
 | Keep two branches open | [Git worktree lab](#try-two-independent-edits) |
 | Request a media quote from an assistant | [DarkGen Studio MCP](https://github.com/agent-n41/darkgen-mcp#first-session) |
+
+## Try an offline skill
+
+| Skill | Example request |
+| --- | --- |
+| [DarkAPI batch cost](skills/darkapi-batch-cost/SKILL.md) | Compare 2,000 and 5,000 token replies on DeepSeek V4.1 Flash for 1,000 requests with 10,000 input tokens each. |
+| [DarkGen shot list](skills/darkgen-shot-list/SKILL.md) | Plan a square shop photo and a wide banner for one smoked glass bottle with a silver cap. Keep the lighting fixed and leave the left half of the banner clear for a headline. |
+
+Review the files, then choose one [Skills CLI](https://www.skills.sh/docs/cli) command in your project. These examples disable installer telemetry.
+
+```sh
+DISABLE_TELEMETRY=1 npx skills add agent-n41/dark-ai-examples --skill darkapi-batch-cost
+DISABLE_TELEMETRY=1 npx skills add agent-n41/dark-ai-examples --skill darkgen-shot-list
+```
+
+Alternatively, from a clone, run `copilot --disable-client-telemetry --plugin-dir . skill list` to check both skills. Omit `skill list` to load them for one session. The skills use local files and need no DarkAPI or DarkGen key. Your coding assistant may have its own usage fees.
+
+If you want to try a result in a browser, [compare a token budget](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=skill&utm_campaign=batch_cost) or [edit a product brief](https://darkgen.ai/guides/packshot-brief.html?utm_source=github&utm_medium=skill&utm_campaign=packshot). Both guides work without an account. Generating an image in Studio is a separate paid step.
 
 ## Compare two reply lengths
 
 Open the [live calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) or download [batch-cost.html](batch-cost.html) and open it locally. Neither path requires a key. The offline version uses a snapshot from 14 December 2026.
 
 Try 1,000 requests with 10,000 input tokens each. At $0.12 per million input tokens and $0.48 per million output tokens, replies of 2,000 tokens cost $2.16 for the batch. Increase them to 5,000 and the total becomes $3.60. Change the workload to match your own use. Check current prices before budgeting.
+
+To reproduce the $1.44 difference without an assistant, run Python 3 from the repository root.
+
+```sh
+python3 -I skills/darkapi-batch-cost/scripts/estimate.py \
+  --model deepseek/deepseek-v4.1-flash --requests 1000 --input 10000 --output 2000 5000
+```
+
+Use `--list` alone to see all 27 model IDs. Run `python3 -B -m unittest discover -s tests` to check the costs, input limits and shot list.
 
 ## Check an API connection
 
