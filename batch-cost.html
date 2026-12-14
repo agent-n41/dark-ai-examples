@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What will my API calls cost? · DarkAPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5fbfb;background:#090e10;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}main{margin:auto;max-width:1070px;padding:24px clamp(15px,4vw,50px)}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #293638;padding:0 0 17px} header strong{font-size:20px;letter-spacing:-.7px}small,.dim,footer{font-size:14px;color:#a9bdc2}
+a{color:#80e3c3;text-underline-offset:4px}h1{font-size:clamp(34px,5vw,56px);line-height:1.04;letter-spacing:-.05em;margin:40px 0 14px}p{margin:8px 0 22px}
+.inputs,.output{min-width:0;border:1px solid #2b3c3c;border-radius:20px;background:#10181a;padding:clamp(17px,3vw,30px)}
+section{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin:27px 0 21px}
+h2{font-size:18px;letter-spacing:-.02em;margin:0 0 13px}label{min-width:0;display:block;font-size:14px;color:#cadada}
+select,input{font:inherit;font-size:16px;color:#fff;background:#070c0e;border:1px solid #3b5054;border-radius:9px;padding:11px;width:100%;margin-top:5px;min-width:0}
+select{max-width:100%}button{border:0;background:transparent;color:#87f3c7;font:inherit;font-size:14px;cursor:pointer;padding:7px}
+:focus-visible{outline:2px solid #91f9ca;outline-offset:3px}
+.inputs .line{margin-bottom:20px}.line h2{margin-bottom:0}.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:20px 0}
+.output{background:linear-gradient(150deg,#12312a,#101918 85%);border-color:#275543}b{display:block;font-size:clamp(27px,4.4vw,45px);letter-spacing:-.045em;line-height:1.26;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.track{height:9px;background:#253d36;margin:12px 0 21px;border-radius:5px;overflow:hidden}.track div{height:100%;background:#83f5c6}.track:last-of-type div,#barB{background:#a5c4ff}
+#difference{border-top:1px solid #355047;padding-top:16px;margin:0;font-size:17px}
+#warning{background:#3c2d20;padding:16px;color:#ffdca5;border-radius:14px}
+footer{padding:10px 0 19px}footer p{max-width:85ch;margin-bottom:12px}#rates{display:block}
+@media (max-width:750px){section{grid-template-columns:minmax(0,1fr)}h1{margin-top:25px}.fields{gap:10px}}
+@media(max-width:365px){.fields{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><main><header><strong>DarkAPI</strong><small>Cost planner &nbsp; / &nbsp; 14 Dec 2026 rates</small></header>
+<h1>What will my API calls cost?</h1>
+<p class="dim">Compare two reply lengths on the same model. All calculations run on this device.</p>
+<section><div class="inputs"><div class="line"><h2>Workload</h2><button id="reset" type="button">Reset example</button></div>
+<label>Text model<select id="model"></select></label>
+<div class="fields">
+<label>Requests<input type="number" step="1" min="1" max="1000000000" id="calls" value="1000" required></label>
+<label>Input per request<input type="number" step="1" min="1" id="input" value="10000" required></label>
+<label>Output A<input type="number" step="1" min="0" id="outA" value="2000" required></label>
+<label>Output B<input type="number" step="1" min="0" id="outB" value="5000" required></label>
+</div><small>Enter average tokens per request. Include conversation history in the input.</small></div>
+<div class="output" aria-live="polite">
+<h2>Estimated batch cost · USD</h2>
+<p id="warning" role="alert" hidden></p>
+<div id="result">
+<small id="labelA">Reply A</small><b id="totalA"></b><div class="track" aria-hidden="true"><div id="barA"></div></div>
+<small id="labelB">Reply B</small><b id="totalB"></b><div class="track" aria-hidden="true"><div id="barB"></div></div>
+<p id="difference"></p>
+</div></div></section>
+<small id="rates"></small>
+<footer><p>Estimate = requests × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000. Uses standard uncached prices. Extra services, discounts and any additional billed tokens are excluded. The same token limit may produce different results across models.</p>
+<a id="pricing" href="https://darkapi.ai/models">Check the current model price</a> &nbsp; · &nbsp; <a href="https://darkapi.ai/guides/token-cost.html">See a worked example</a> &nbsp; · &nbsp; <a href="https://darkapi.ai/api/v1/models">Source data</a></footer>
+<noscript>Enable JavaScript for the calculator or open the worked example.</noscript>
+</main><script>
+const models=[{"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "input": 0.25, "output": 1.25, "limit": 500000, "max": 32768}, {"id": "anthropic/claude-opus-5", "name": "Claude Opus 5", "input": 2.1, "output": 10.5, "limit": 500000, "max": 32768}, {"id": "anthropic/claude-opus-5.5", "name": "Claude Opus 5.5", "input": 2.4, "output": 12, "limit": 1000000, "max": 32768}, {"id": "anthropic/claude-sonnet-5.5", "name": "Claude Sonnet 5.5", "input": 0.9, "output": 4.5, "limit": 1000000, "max": 32768}, {"id": "deepseek/deepseek-r2", "name": "DeepSeek R2 Reasoner", "input": 0.28, "output": 1.12, "limit": 256000, "max": 32768}, {"id": "deepseek/deepseek-v4-flash", "name": "DeepSeek V4 Flash", "input": 0.09, "output": 0.36, "limit": 128000, "max": 32768}, {"id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "input": 0.12, "output": 0.48, "limit": 256000, "max": 32768}, {"id": "deepseek/deepseek-v4.1-flash-abliterated", "name": "DeepSeek V4.1 Flash Abliterated", "input": 0.42, "output": 1.45, "limit": 256000, "max": 32768}, {"id": "zhipu/glm-5.3", "name": "GLM-5.3", "input": 0.22, "output": 0.88, "limit": 256000, "max": 32768}, {"id": "zhipu/glm-5.3-abliterated", "name": "GLM-5.3 Abliterated", "input": 1.6, "output": 3.2, "limit": 256000, "max": 32768}, {"id": "zhipu/glm-5.3-flash", "name": "GLM-5.3 Flash", "input": 0.07, "output": 0.28, "limit": 128000, "max": 32768}, {"id": "zhipu/glm-5.3-uncensored", "name": "GLM-5.3 Uncensored", "input": 0.75, "output": 1.95, "limit": 256000, "max": 32768}, {"id": "openai/gpt-6-astra", "name": "GPT-6 Astra", "input": 2.4, "output": 9.6, "limit": 1000000, "max": 32768}, {"id": "openai/gpt-6-luna", "name": "GPT-6 Luna", "input": 0.32, "output": 1.28, "limit": 256000, "max": 32768}, {"id": "openai/gpt-6.1-sol", "name": "GPT-6.1 Sol", "input": 1, "output": 4, "limit": 512000, "max": 32768}, {"id": "openai/gpt-6.2-astra", "name": "GPT-6.2 Astra", "input": 2.95, "output": 11.8, "limit": 1000000, "max": 32768}, {"id": "openai/gpt-6.2-sol", "name": "GPT-6.2 Sol", "input": 1.25, "output": 5, "limit": 512000, "max": 32768}, {"id": "google/gemini-3.8-flash", "name": "Gemini 3.8 Flash", "input": 0.6, "output": 2.8, "limit": 1000000, "max": 32768}, {"id": "google/gemini-4-argon", "name": "Gemini 4 Argon", "input": 1.85, "output": 8.9, "limit": 1000000, "max": 32768}, {"id": "google/gemini-4-carbon", "name": "Gemini 4 Carbon", "input": 1.45, "output": 7, "limit": 2000000, "max": 32768}, {"id": "google/gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "input": 0.45, "output": 2.25, "limit": 1000000, "max": 32768}, {"id": "google/gemini-4-neon", "name": "Gemini 4 Neon", "input": 1.2, "output": 4.8, "limit": 2000000, "max": 32768}, {"id": "xai/grok-4.7", "name": "Grok 4.7", "input": 1.2, "output": 5.25, "limit": 512000, "max": 32768}, {"id": "minimax/minimax-m3", "name": "MiniMax M3", "input": 0.25, "output": 1, "limit": 1000000, "max": 32768}, {"id": "mistral/mistral-large-4", "name": "Mistral Large 4", "input": 0.58, "output": 1.74, "limit": 256000, "max": 32768}, {"id": "qwen/qwen-3.8-27b", "name": "Qwen 3.8 27B", "input": 0.25, "output": 1.2, "limit": 256000, "max": 32768}, {"id": "qwen/qwen-3.8-27b-uncensored", "name": "Qwen 3.8 27B Uncensored", "input": 0.35, "output": 1.6, "limit": 256000, "max": 32768}]
+const get=id=>document.getElementById(id)
+const count=x=>x.toLocaleString('en-US')
+function money(x){
+ if(x>0 && x<0.000001)return 'Under $0.000001'
+ return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:x<0.01?8:2})
+}
+for(const m of models)get('model').add(new Option(m.name,m.id))
+function recalc(){
+ const m=models[get('model').selectedIndex]
+ const [n,i,a,b]=['calls','input','outA','outB'].map(k=>get(k).valueAsNumber)
+ get('pricing').href='https://darkapi.ai/models?search='+encodeURIComponent(m.id)
+ get('rates').textContent=m.name+' · $'+m.input+' input and $'+m.output+' output per million tokens. Up to '+count(m.max)+' output tokens and '+count(m.limit)+' total per request.'
+ let err=''
+ if(![n,i,a,b].every(Number.isSafeInteger)||i<1||n<1||n>1e9||Math.min(a,b)<0)err='Use whole token counts and 1 to 1 billion requests. Input must be positive. Output may be zero.'
+ else if(Math.max(a,b)>m.max)err='Reduce output to '+count(m.max)+' tokens per reply or less.'
+ else if(i+Math.max(a,b)>m.limit)err='Input plus either reply must fit within '+count(m.limit)+' tokens.'
+ get('warning').textContent=err
+ get('warning').hidden=!err
+ get('result').hidden=!!err
+ if(err)return
+ const cost=t=>n*(i*m.input+t*m.output)/1e6
+ const top=cost(Math.max(a,b))
+ for(const [letter,t] of [['A',a],['B',b]]){
+   get('total'+letter).textContent=money(cost(t))
+   get('label'+letter).textContent='Reply '+letter+' · '+count(t)+' output tokens'
+   get('bar'+letter).style.width=(cost(t)/top*100)+'%'
+ }
+ const delta=money(Math.abs(b-a)*m.output*n/1e6)
+ get('difference').textContent=a===b?'Both replies cost the same.':'Reply B costs '+(delta.startsWith('Under')?delta.toLowerCase():delta)+(b>a?' more':' less')+' across '+count(n)+(n===1?' request.':' requests.')
+}
+function reset(){
+ get('model').value='deepseek/deepseek-v4.1-flash'
+ for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
+ recalc()
+}
+get('reset').addEventListener('click',reset)
+get('model').addEventListener('change',recalc)
+for(const el of document.querySelectorAll('input'))el.addEventListener('input',recalc)
+reset()
+</script></body></html>

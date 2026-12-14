@@ -7,10 +7,18 @@ Start with a local test or a public endpoint before paying for a model request.
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Configure a client | [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
-| Estimate a batch | [Input vs output token costs](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
+| Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
+| Compare model costs offline | [Downloadable calculator](#compare-two-reply-lengths) |
 | Check three product briefs for extraction errors | [Offline scoring script](brief-check/) |
-| Plan a catalog photo | [Brief builder and n8n](#prepare-a-product-photo-without-generating-one) |
+| Plan a product gallery | [Six-shot CSV](darkgen-shot-list.csv) · [Brief builder and n8n](#prepare-a-product-photo-without-generating-one) |
+| Keep two branches open | [Git worktree lab](#try-two-independent-edits) |
 | Request a media quote from an assistant | [DarkGen Studio MCP](https://github.com/agent-n41/darkgen-mcp#first-session) |
+
+## Compare two reply lengths
+
+Open the [live calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) or download [batch-cost.html](batch-cost.html) and open it locally. Neither path requires a key. The offline version uses a snapshot from 14 December 2026.
+
+Try 1,000 requests with 10,000 input tokens each. At $0.12 per million input tokens and $0.48 per million output tokens, replies of 2,000 tokens cost $2.16 for the batch. Increase them to 5,000 and the total becomes $3.60. Change the workload to match your own use. Check current prices before budgeting.
 
 ## Check an API connection
 
@@ -22,9 +30,21 @@ To check your own account, set the local Postman environment value `darkapi_read
 
 ## Prepare a product photo without generating one
 
-1. Open the [brief builder](https://darkgen.ai/guides/packshot-brief.html?utm_source=github&utm_medium=examples&utm_campaign=packshot). Describe a product, select a light and reserve room for a headline.
+Try the [six-shot example](darkgen-shot-list.csv). The grid photo needs a clean outline, while the banner needs space for a headline. Use the same subject for both and compare what changes in the framing.
+
+1. Open the [brief builder](https://darkgen.ai/guides/packshot-brief.html?utm_source=github&utm_medium=examples&utm_campaign=packshot). Describe a product, select a light and reserve room for a headline. For an example from the CSV, choose **Freeform** and paste the brief, exclusions and seed into their matching fields.
 2. Alternatively, import [the n8n workflow](packshot-handoff.n8n.json) into your own instance. Open **Write your brief**, edit the three fields and run the manual workflow.
 3. Check **Copy into Studio** for your brief, exclusions, seed and the public Flow estimate. The workflow reads the published estimate and does not send the brief to the generation service.
 4. If you choose to use Studio, paste the fields and check its current estimate before deciding whether to pay for a run.
 
 [Watch the 22-second walkthrough](https://darkgen.ai/guides/packshot-brief/mobile-demo.mp4) · [Open the Studio form](https://darkgen.ai/app/product-ad-packshot-studio)
+
+## Try two independent edits
+
+Read [worktree-lab.sh](worktree-lab.sh) and run `sh worktree-lab.sh` from the directory containing the file. The exercise requires a POSIX shell and Git 2.28 or later. It creates a temporary repository, makes a different edit on each branch and removes the demo on exit.
+
+Look for `search.txt` on `fix/search`, `guide.txt` on `docs/guide` and a clean `main` branch. The [macOS worktree guide](https://darkapi.ai/guides/parallel-worktrees.html?utm_source=github&utm_medium=examples&utm_campaign=worktree_lab) explains how to set up permanent folders in your own project.
+
+## Link an existing account to Telegram
+
+Start in the website settings of the account you already use. [Follow the linking guide](https://darkapi.ai/guides/telegram-linking.html?utm_source=github&utm_medium=examples&utm_campaign=link_telegram) for each product and check both statuses. Keep one-time links out of screenshots and issues. [Open Web ID](https://t.me/darkgenai?start=link__s_github_c_webid) to check your next step in the bot.
