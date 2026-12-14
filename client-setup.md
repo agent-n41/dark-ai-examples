@@ -81,4 +81,4 @@ On December 11, 2026, we ran DarkAPI on loopback with an in-memory demo catalog 
 | Cline CLI 3.0.76 | Its OpenAI-compatible provider sent a streamed chat request and printed DarkAPI’s demo response. The VS Code settings sequence comes from Cline's published guide. [Cline provider guide](https://docs.cline.bot/provider-config/openai-compatible) |
 | Aider 0.86.2 | Its model adapter with LiteLLM 1.81.10 sent `deepseek/deepseek-v4.1-flash` to DarkAPI and read the demo reply. This check called the adapter directly. The interactive CLI and file edits remain untested. [Aider model adapter](https://github.com/Aider-AI/aider/blob/v0.86.2/aider/models.py) |
 
-The production gateway was unreachable from the test machine. Production authentication, live replies, tool execution and billing remain unverified.
+These client checks used local fixtures. They do not establish production authentication, live replies, tool execution or billing. For a separate, local streaming test, [try the OpenCode example](opencode/).

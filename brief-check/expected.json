@@ -1,0 +1,5 @@
+[
+  {"id":"a","sku":"CF-108","image_count":3,"aspect_ratio":"1:1","copy_space":"left"},
+  {"id":"b","sku":"AM-042","image_count":4,"aspect_ratio":"4:5","copy_space":"top"},
+  {"id":"c","sku":"BK-901","image_count":1,"aspect_ratio":"16:9","copy_space":"right"}
+]

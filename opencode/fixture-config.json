@@ -1,0 +1,38 @@
+{
+  "model": "darkapi/selected",
+  "small_model": "darkapi/selected",
+  "enabled_providers": [
+    "darkapi"
+  ],
+  "share": "disabled",
+  "permission": "deny",
+  "agent": {
+    "title": {
+      "disable": true
+    },
+    "summary": {
+      "disable": true
+    }
+  },
+  "provider": {
+    "darkapi": {
+      "name": "DarkAPI",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:1/v1",
+        "apiKey": "{env:DARKAPI_KEY}"
+      },
+      "models": {
+        "selected": {
+          "name": "Local stream fixture",
+          "id": "{env:DARKAPI_MODEL}",
+          "tool_call": false,
+          "limit": {
+            "context": 8192,
+            "output": 128
+          }
+        }
+      }
+    }
+  }
+}

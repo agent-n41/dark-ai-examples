@@ -1,4 +1,16 @@
-# Two checks before a paid AI request
+# Dark AI examples
+
+Start with a local test or a public endpoint before paying for a model request.
+
+| Task | Example |
+| --- | --- |
+| Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
+| Check a hosted API connection | [Postman collection](#check-an-api-connection) |
+| Configure a client | [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
+| Estimate a batch | [Input vs output token costs](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
+| Check three product briefs for extraction errors | [Offline scoring script](brief-check/) |
+| Plan a catalog photo | [Brief builder and n8n](#prepare-a-product-photo-without-generating-one) |
+| Request a media quote from an assistant | [DarkGen Studio MCP](https://github.com/agent-n41/darkgen-mcp#first-session) |
 
 ## Check an API connection
 
