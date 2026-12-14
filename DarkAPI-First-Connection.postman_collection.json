@@ -1,0 +1,401 @@
+{
+  "info": {
+    "name": "DarkAPI · First connection",
+    "description": "Send three GET requests in order. With no environment selected, health should return 200 and both protected endpoints should return 401. To read your account, select an environment with your own local darkapi_read_key value. All saved examples are synthetic excerpts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "darkapi_read_key",
+      "value": "",
+      "type": "string",
+      "description": "Leave this collection value empty. Supply a local environment value for authenticated reads."
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "https://api.darkapi.ai/health",
+          "protocol": "https",
+          "host": [
+            "api",
+            "darkapi",
+            "ai"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Public connectivity check. A healthy response contains ok=true."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public gateway is healthy\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().ok).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Synthetic 200 · selected fields",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/health",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"ok\": true,\n  \"service\": \"darkapi\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "List available models",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{darkapi_read_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://api.darkapi.ai/v1/models",
+          "protocol": "https",
+          "host": [
+            "api",
+            "darkapi",
+            "ai"
+          ],
+          "path": [
+            "v1",
+            "models"
+          ]
+        },
+        "description": "Reads the models available to the supplied key. Model IDs from the live data array can be used in a client."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"darkapi_read_key\")) {",
+              "    pm.test(\"List available models accepts the supplied key\", function () {",
+              "        pm.response.to.have.status(200);",
+              "        const body = pm.response.json();",
+              "        pm.expect(body.object).to.equal(\"list\");",
+              "        pm.expect(body.data).to.be.an(\"array\");",
+              "    });",
+              "} else {",
+              "    pm.test(\"Request without a key returns an authentication error\", function () {",
+              "        pm.response.to.have.status(401);",
+              "        pm.expect(pm.response.json().error.type).to.equal(\"authentication_error\");",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Synthetic 200 · selected fields",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{darkapi_read_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/v1/models",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "v1",
+                "models"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"object\": \"list\",\n  \"data\": [\n    {\n      \"id\": \"example/synthetic-model\",\n      \"object\": \"model\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "Synthetic 401 · missing key",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{darkapi_read_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/v1/models",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "v1",
+                "models"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": {\n    \"type\": \"authentication_error\",\n    \"code\": \"missing_api_key\",\n    \"message\": \"Missing API key.\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Read account balance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{darkapi_read_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://api.darkapi.ai/v1/balance",
+          "protocol": "https",
+          "host": [
+            "api",
+            "darkapi",
+            "ai"
+          ],
+          "path": [
+            "v1",
+            "balance"
+          ]
+        },
+        "description": "Reads balance and key-spend information. The saved example shows selected fields with fictional values."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"darkapi_read_key\")) {",
+              "    pm.test(\"Read account balance accepts the supplied key\", function () {",
+              "        pm.response.to.have.status(200);",
+              "        const body = pm.response.json();",
+              "        pm.expect(body.object).to.equal(\"balance\");",
+              "        pm.expect(body.currency).to.equal(\"USD\");",
+              "        pm.expect(typeof body.balanceMicros).to.equal(\"number\");",
+              "    });",
+              "} else {",
+              "    pm.test(\"Request without a key returns an authentication error\", function () {",
+              "        pm.response.to.have.status(401);",
+              "        pm.expect(pm.response.json().error.type).to.equal(\"authentication_error\");",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Synthetic 200 · selected fields",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{darkapi_read_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/v1/balance",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "v1",
+                "balance"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"object\": \"balance\",\n  \"currency\": \"USD\",\n  \"balanceMicros\": 2500000,\n  \"balanceUsd\": 2.5\n}"
+        },
+        {
+          "name": "Synthetic 401 · missing key",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{darkapi_read_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/v1/balance",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "v1",
+                "balance"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": {\n    \"type\": \"authentication_error\",\n    \"code\": \"missing_api_key\",\n    \"message\": \"Missing API key.\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}
