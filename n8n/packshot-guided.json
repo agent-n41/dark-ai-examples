@@ -1,0 +1,178 @@
+{
+  "name": "Prepare a product photo brief and check the DarkGen estimate before rendering",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e681bcf3-4c96-4a0b-8646-b313866459d1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f391c7e8-1742-42cb-b6c7-ea739f600070",
+              "name": "Product Brief",
+              "type": "string",
+              "value": "Photograph one rectangular smoked-glass fragrance bottle standing upright on a wet slate plinth. Face its blank label toward the camera. Use a slim white rim light to reveal the glass edges and a soft side light on the brushed silver cap. Leave the right third dark and clear for ad copy."
+            },
+            {
+              "id": "bf5d4cef-c1a0-42a4-82e5-dae704679b3e",
+              "name": "Exclude Artifacts",
+              "type": "string",
+              "value": "Extra bottles, lettering, logos, fingerprints, blown highlights, busy background."
+            },
+            {
+              "id": "ae21b6c0-6cfb-44ef-bc39-099539229f68",
+              "name": "Packshot Seed",
+              "type": "number",
+              "value": 202602
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f80934dc-9a7b-471b-9a64-d2a43a837223",
+      "name": "Write your brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://darkgen.ai/api/v1/flow/apps/product-ad-packshot-studio",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "d62e3617-a01e-4a9b-a100-d9cb3626f775",
+      "name": "Get published estimate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const brief = $('Write your brief').first().json;\nconst { app } = $input.first().json;\nconst slug = 'product-ad-packshot-studio';\n\nif (app?.slug !== slug || app.isEnabled !== true) {\n  throw new Error('The published packshot Flow is unavailable. Recheck the Flow link.');\n}\n\nconst fields = ['Product Brief', 'Exclude Artifacts', 'Packshot Seed'];\nconst labels = app.inputs?.map(field => field.label) ?? [];\nif (fields.some(field => !labels.includes(field))) {\n  throw new Error('The published Flow fields have changed. Check their labels in Studio.');\n}\n\nif (typeof brief['Product Brief'] !== 'string' || !brief['Product Brief'].trim()) {\n  throw new Error('Enter a Product Brief in Write your brief, then execute the workflow again.');\n}\nif (!Number.isFinite(brief['Packshot Seed'])) {\n  throw new Error('Enter a numeric Packshot Seed in Write your brief.');\n}\n\nconst estimate = app.estCostUsd;\nreturn [{ json: {\n  'Product Brief': brief['Product Brief'],\n  'Exclude Artifacts': brief['Exclude Artifacts'] ?? '',\n  'Packshot Seed': brief['Packshot Seed'],\n  'Estimated USD per Studio run': Number.isFinite(estimate) && estimate >= 0\n    ? estimate\n    : 'Unavailable. Check the estimate in Studio.',\n  'Studio Flow': 'https://darkgen.ai/app/product-ad-packshot-studio'\n} }];\n"
+      },
+      "id": "688cc1a6-b5df-4af5-be4c-d4a6310db247",
+      "name": "Copy into Studio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nPlan a product photo before spending money on a render. This manual workflow checks the current input fields and estimated price for DarkGen’s public Product Ad Packshot Studio. The result puts your brief, exclusions and seed next to the estimate and a link to the form.\n\n### Setup\n1. Use an n8n instance with access to darkgen.ai. You need no DarkGen account or API key to run this check.\n2. Open **Write your brief** and keep the sample or describe one product. Enter a numeric seed.\n3. Execute the workflow. Open **Copy into Studio** and inspect its output. Only the public form definition is requested. The brief stays in your n8n instance.\n4. To render later, copy the three values into Studio. Rendering requires an account and costs money. Check the price there before you run it.\n\n### Customization\nFor a second composition, keep the same seed and move the empty space for the headline to the other side. Compare the two briefs before choosing one.",
+        "height": 780,
+        "width": 560,
+        "color": 1
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -260
+      ],
+      "id": "0e4350d8-da26-4841-bec5-a14d164154d4",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "## Plan one composition\nKeep the product, lighting and headline space in the brief. List unwanted details separately.",
+        "height": 406,
+        "width": 456,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -176
+      ],
+      "id": "050f4ba3-633a-4348-a08c-3865ff67bc08",
+      "name": "Brief inputs"
+    },
+    {
+      "parameters": {
+        "content": "## Check the live form\nIf a field changes, the check stops. If the estimate is missing, verify the price in Studio.",
+        "height": 406,
+        "width": 456,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -176
+      ],
+      "id": "4823ff42-5f81-4b03-a788-63170e1bdfaa",
+      "name": "Check and handoff"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Write your brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write your brief": {
+      "main": [
+        [
+          {
+            "node": "Get published estimate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get published estimate": {
+      "main": [
+        [
+          {
+            "node": "Copy into Studio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

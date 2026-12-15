@@ -7,6 +7,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Task | Example |
 | --- | --- |
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
+| Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
 | Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
@@ -52,6 +53,16 @@ python3 -I skills/darkapi-batch-cost/scripts/estimate.py \
 
 Use `--list` alone to see all 27 model IDs. Run `python3 -B -m unittest discover -s tests` to check the costs, input limits and shot list.
 
+## Compare models in Postman
+
+[Download the public collection](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/Dark-AI-Public.postman_collection.json) or [review the JSON](Dark-AI-Public.postman_collection.json). Import it into Postman with no environment selected. Send any request and open **Visualize** in the response.
+
+1. **Compare vision models.** See what 10,000 input and 2,000 output tokens would cost before cache discounts. The list requires vision, tool calling, a 128k context window and room for 4,096 output tokens.
+2. **Find a portrait editor.** See which image editors list a 4:5 crop and which also support inpainting.
+3. **Check a product photo estimate.** See the published estimate and three form fields for one Studio run. This Flow has its own settings, independent of the model lists.
+
+All three requests are public GETs. They send no prompts or files and start no paid jobs. Check [DarkAPI rates](https://darkapi.ai/models?utm_source=github&utm_medium=examples&utm_campaign=first_connection&utm_content=postman_rates) or [DarkGen models](https://darkgen.ai/models?utm_source=github&utm_medium=examples&utm_campaign=studio_mcp&utm_content=postman_editors) before using a model with your account.
+
 ## Check an API connection
 
 [Import the Postman collection](DarkAPI-First-Connection.postman_collection.json) and run its three GET requests in order. With no environment selected, expect HTTP 200 on health and HTTP 401 on models and balance. The latter two require authentication. The collection contains synthetic responses for comparison.
@@ -71,7 +82,7 @@ See the [client setup guide](client-setup.md) for Open WebUI, Cline and Aider. S
 Try the [six-shot example](darkgen-shot-list.csv). The grid photo needs a clean outline, while the banner needs space for a headline. Use the same subject for both and compare what changes in the framing.
 
 1. Open the [brief builder](https://darkgen.ai/guides/packshot-brief.html?utm_source=github&utm_medium=examples&utm_campaign=packshot). Describe a product, select a light and reserve room for a headline. For an example from the CSV, choose **Freeform** and paste the brief, exclusions and seed into their matching fields.
-2. Alternatively, import [the n8n workflow](packshot-handoff.n8n.json) into your own instance. Open **Write your brief**, edit the three fields and run the manual workflow.
+2. In n8n, import the [guided workflow](n8n/packshot-guided.json) or the [same workflow without notes](packshot-handoff.n8n.json). Open **Write your brief**, edit the three fields and run it manually.
 3. Check **Copy into Studio** for your brief, exclusions, seed and the public Flow estimate. The workflow reads the published estimate and does not send the brief to the generation service.
 4. If you choose to use Studio, paste the fields and check its current estimate before deciding whether to pay for a run.
 

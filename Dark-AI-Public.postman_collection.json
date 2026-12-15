@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "Dark AI · Find a model and check a product photo estimate",
+    "description": "Use Send, then Visualize on each response. Shortlist DarkAPI vision models and DarkGen image editors, then inspect the public estimate for a product shot. Each request is an independent public GET. You need no key, prompt, file or environment. No generation runs. Prices and availability can change.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "01 · Compare vision models with tool calling",
+      "request": {
+        "method": "GET",
+        "url": "https://darkapi.ai/api/v1/models",
+        "description": "Filter for a 128,000-token window and room for 4,096 output tokens. Visualize compares the listed cost of 10,000 input and 2,000 output tokens with no cache discount. No tokens are used."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public endpoint returns HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Catalog contains model records\", () => {",
+              "    pm.expect(body.models).to.be.an(\"array\").that.is.not.empty;",
+              "    pm.expect(body.models.every(m => m && typeof m.id === \"string\" && m.id.trim())).to.equal(true);",
+              "});",
+              "const active = body.models.filter(m => m.isEnabled === true && m.activeProvidersCount > 0);",
+              "",
+              "const matches = active.filter(m => m.category === \"text\" && m.supportsVision === true &&",
+              "    m.supportsTools === true && m.contextWindow >= 128000 && m.gatewayMaxOutputTokens >= 4096);",
+              "const priced = m => m.billingUnit === \"tokens_1m\" &&",
+              "    [m.retailInputPer1mUsd, m.retailOutputPer1mUsd].every(v => Number.isFinite(v) && v >= 0);",
+              "pm.test(\"Each matching model specifies both token rates\", () => pm.expect(matches.every(priced)).to.equal(true));",
+              "const rows = matches.map(m => ({",
+              "    id: m.id,",
+              "    cost: priced(m) ? (10000 * m.retailInputPer1mUsd + 2000 * m.retailOutputPer1mUsd) / 1000000 : null",
+              "})).sort((a,b) => (a.cost ?? Infinity) - (b.cost ?? Infinity) || a.id.localeCompare(b.id))",
+              "   .map(m => ({ id: m.id, value: m.cost === null ? \"Price unavailable\" : \"$\" + m.cost.toFixed(6) }));",
+              "const view = {",
+              "    product: \"DARKAPI\", step: \"01 / 03\", title: \"Vision models with tools\",",
+              "    subtitle: \"Estimated USD for 10,000 input and 2,000 output tokens at listed rates. No cache discount.\",",
+              "    rows, note: \"Requires a 128k context window and at least 4,096 output tokens. Check key access and pricing before use.\"",
+              "};",
+              "",
+              "pm.visualizer.set(`<style>",
+              "*{box-sizing:border-box}body{margin:0;background:#070708;color:#f5f5f6;font:14px/1.5 system-ui,sans-serif}",
+              "main{max-width:860px;margin:auto;padding:clamp(16px,4vw,36px)}header,li{display:flex;align-items:center;justify-content:space-between;gap:12px}",
+              "header{color:#ccc;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}header b{color:#fff;font:800 15px system-ui;letter-spacing:-.03em}",
+              "h1{font-size:clamp(22px,4.2vw,32px);line-height:1.13;letter-spacing:-.035em;margin:28px 0 8px}p{color:#b5b5bf;margin:0 0 22px}",
+              "ul{list-style:none;padding:0;border-bottom:1px solid #333}li{border-top:1px solid #333;padding:12px 0;flex-wrap:wrap}",
+              "code{font:500 13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;min-width:0}li b{font-size:13px;font-variant-numeric:tabular-nums}",
+              "footer{color:#b5b5bf;font-size:12px;margin:18px 0}strong{color:#fff}",
+              "</style>",
+              "<main><header><b>DARK AI</b><span>{{product}} / {{step}}</span></header>",
+              "<h1>{{title}}</h1><p>{{subtitle}}</p>",
+              "<ul>{{#each rows}}<li><code>{{id}}</code><b>{{value}}</b></li>{{else}}<li>No models match these requirements.</li>{{/each}}</ul>",
+              "<footer>{{note}}</footer></main>`, view);",
+              "console.log(view.title, view.rows);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Find image editors for a 4:5 crop",
+      "request": {
+        "method": "GET",
+        "url": "https://darkgen.ai/api/v1/models",
+        "description": "Look up enabled image-to-image models listing 4:5. Visualize highlights which editors also list inpainting. No file is uploaded."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public endpoint returns HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"Catalog contains model records\", () => {",
+              "    pm.expect(body.models).to.be.an(\"array\").that.is.not.empty;",
+              "    pm.expect(body.models.every(m => m && typeof m.id === \"string\" && m.id.trim())).to.equal(true);",
+              "});",
+              "const active = body.models.filter(m => m.isEnabled === true && m.activeProvidersCount > 0);",
+              "",
+              "const rows = active.filter(m => m.category === \"image\" && Array.isArray(m.aspectRatios) &&",
+              "    m.aspectRatios.includes(\"4:5\") && Array.isArray(m.capabilities) && m.capabilities.includes(\"i2i\"))",
+              "    .map(m => ({ id: m.id, value: m.capabilities.includes(\"inpaint\") ? \"Edit + inpaint\" : \"Edit\" }))",
+              "    .sort((a,b) => a.id.localeCompare(b.id));",
+              "pm.test(\"Matching editor IDs are unique\", () => pm.expect(new Set(rows.map(r => r.id)).size).to.equal(rows.length));",
+              "const view = {",
+              "    product: \"DARKGEN\", step: \"02 / 03\", title: \"Editors for a 4:5 product photo\",",
+              "    subtitle: \"Image-to-image models that list a portrait crop. Look for inpainting to change one area.\",",
+              "    rows, note: \"The public catalog shows enabled entries with a listed provider. Check the settings in Studio before rendering.\"",
+              "};",
+              "",
+              "pm.visualizer.set(`<style>",
+              "*{box-sizing:border-box}body{margin:0;background:#070708;color:#f5f5f6;font:14px/1.5 system-ui,sans-serif}",
+              "main{max-width:860px;margin:auto;padding:clamp(16px,4vw,36px)}header,li{display:flex;align-items:center;justify-content:space-between;gap:12px}",
+              "header{color:#ccc;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}header b{color:#fff;font:800 15px system-ui;letter-spacing:-.03em}",
+              "h1{font-size:clamp(22px,4.2vw,32px);line-height:1.13;letter-spacing:-.035em;margin:28px 0 8px}p{color:#b5b5bf;margin:0 0 22px}",
+              "ul{list-style:none;padding:0;border-bottom:1px solid #333}li{border-top:1px solid #333;padding:12px 0;flex-wrap:wrap}",
+              "code{font:500 13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;min-width:0}li b{font-size:13px;font-variant-numeric:tabular-nums}",
+              "footer{color:#b5b5bf;font-size:12px;margin:18px 0}strong{color:#fff}",
+              "</style>",
+              "<main><header><b>DARK AI</b><span>{{product}} / {{step}}</span></header>",
+              "<h1>{{title}}</h1><p>{{subtitle}}</p>",
+              "<ul>{{#each rows}}<li><code>{{id}}</code><b>{{value}}</b></li>{{else}}<li>No models match these requirements.</li>{{/each}}</ul>",
+              "<footer>{{note}}</footer></main>`, view);",
+              "console.log(view.title, view.rows);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Check the product photo estimate",
+      "request": {
+        "method": "GET",
+        "url": "https://darkgen.ai/api/v1/flow/apps/product-ad-packshot-studio",
+        "description": "Read the fields and published USD estimate for one Product Ad Packshot Studio run. This Flow has its own settings, independent of the model lists. No brief is submitted."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public endpoint returns HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "",
+              "const app = body.app || {};",
+              "const fields = [\"Product Brief\", \"Exclude Artifacts\", \"Packshot Seed\"];",
+              "const available = app.slug === \"product-ad-packshot-studio\" && app.isEnabled === true;",
+              "const expected = Array.isArray(app.inputs) && fields.every(label => app.inputs.some(f => f && f.label === label));",
+              "const priced = Number.isFinite(app.estCostUsd) && app.estCostUsd >= 0;",
+              "pm.test(\"Packshot Studio is enabled\", () => pm.expect(available).to.equal(true));",
+              "pm.test(\"All three brief fields are present\", () => pm.expect(expected).to.equal(true));",
+              "pm.test(\"A USD estimate is published\", () => pm.expect(priced).to.equal(true));",
+              "const ready = available && expected && priced;",
+              "const view = {",
+              "    product: \"DARKGEN\", step: \"03 / 03\",",
+              "    title: ready ? \"$\" + app.estCostUsd.toFixed(4) + \" per Studio run\" : \"Check the estimate in Studio\",",
+              "    subtitle: ready ? \"Published estimate for Product Ad Packshot Studio. Prepare these fields before opening the form.\"",
+              "                    : \"The public form or price needs review. No job was submitted.\",",
+              "    rows: ready ? fields.map((id,i) => ({ id, value: [\"Subject, light and framing\", \"Details to leave out\", \"Numeric seed\"][i] }))",
+              "                : [{id: \"Form status\", value: \"Review required\"}],",
+              "    note: \"This Flow uses its own settings. The estimate is separate from the model lists above. No image was generated.\"",
+              "};",
+              "",
+              "pm.visualizer.set(`<style>",
+              "*{box-sizing:border-box}body{margin:0;background:#070708;color:#f5f5f6;font:14px/1.5 system-ui,sans-serif}",
+              "main{max-width:860px;margin:auto;padding:clamp(16px,4vw,36px)}header,li{display:flex;align-items:center;justify-content:space-between;gap:12px}",
+              "header{color:#ccc;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}header b{color:#fff;font:800 15px system-ui;letter-spacing:-.03em}",
+              "h1{font-size:clamp(22px,4.2vw,32px);line-height:1.13;letter-spacing:-.035em;margin:28px 0 8px}p{color:#b5b5bf;margin:0 0 22px}",
+              "ul{list-style:none;padding:0;border-bottom:1px solid #333}li{border-top:1px solid #333;padding:12px 0;flex-wrap:wrap}",
+              "code{font:500 13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;min-width:0}li b{font-size:13px;font-variant-numeric:tabular-nums}",
+              "footer{color:#b5b5bf;font-size:12px;margin:18px 0}strong{color:#fff}",
+              "</style>",
+              "<main><header><b>DARK AI</b><span>{{product}} / {{step}}</span></header>",
+              "<h1>{{title}}</h1><p>{{subtitle}}</p>",
+              "<ul>{{#each rows}}<li><code>{{id}}</code><b>{{value}}</b></li>{{else}}<li>No models match these requirements.</li>{{/each}}</ul>",
+              "<footer>{{note}}</footer></main>`, view);",
+              "console.log(view.title, view.rows);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
