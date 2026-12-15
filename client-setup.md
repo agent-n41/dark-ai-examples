@@ -7,15 +7,16 @@ You can check which models your key can see before sending a prompt. All three c
 | API base URL | `https://api.darkapi.ai/v1` |
 | API key | Your DarkAPI key from [Console → API Keys](https://darkapi.ai/console/keys) |
 | Model ID | The exact `id` of a text model your key can access, including the provider and slash |
-| Example ID | `deepseek/deepseek-v4.1-flash` if it appears for your key |
+| Example ID | [`deepseek/deepseek-v4.1-flash`](https://darkapi.ai/models/deepseek/deepseek-v4.1-flash) if it appears for your key |
 
 Use a dedicated key. In **Create API Key**, set a **Spend Limit** and use **Security Scoping → Allowed Models** to restrict access to your chosen model. Leave the shared Postman value blank. The variable name `darkapi_read_key` does not make the key read-only.
 
 ### Choose a model before the first prompt
 
 1. Open the public catalog, choose a text model and check its input and output prices. Pick one with streaming for chat and tool support for Cline. [DarkAPI model catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=first_connection&utm_content=client_setup)
-2. To check access without generating text, import the linked collection into Postman. Give the active Postman environment a local secret variable named `darkapi_read_key`, enter your key there, then send **List available models**. Copy the model's `id` from the `data` array. The request uses `GET https://api.darkapi.ai/v1/models` with bearer authentication. [Download the first-connection collection](https://darkapi.ai/downloads/DarkAPI-First-Connection.postman_collection.json)
-3. Sending a prompt uses prepaid credit. A client may also request a title, additional reasoning or follow-up turns. You can compare the requests and costs in your account after the first reply. [DarkAPI usage](https://darkapi.ai/console/usage)
+2. [Import the Postman collection](https://darkapi.ai/downloads/DarkAPI-First-Connection.postman_collection.json). Set `darkapi_read_key` as a **local** secret in your active environment. Run **Read account balance** first. HTTP 200 confirms authentication even with a $0 balance or a $0 spending limit.
+3. Run **List available models**. Copy the model’s `id` from the `data` array. If the key has a zero or exhausted spending limit, this step can return `402 spend_limit_exceeded` even when the balance check succeeds.
+4. Sending a prompt uses prepaid credit. A client may also request a title, additional reasoning or follow-up turns. [Check the requests and costs](https://darkapi.ai/console/usage) after the first reply.
 
 If you use a terminal, this Python 3 command performs the same read-only model check. Paste your key at the hidden prompt. It prints one model ID per line.
 

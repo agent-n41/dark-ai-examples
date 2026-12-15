@@ -10,6 +10,8 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
 | Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
+| Budget a search index | [Compare three embedding models for 100,000 documents](https://darkapi.ai/guides/embedding-costs) |
+| Estimate transcription cost | [Price a 30-minute interview with Whisper](https://darkapi.ai/models/openai/whisper-large-v3-turbo) |
 | Compare model costs offline | [Downloadable calculator](#compare-two-reply-lengths) |
 | Give a coding assistant an offline task | [Budget a batch or plan a product gallery](#try-an-offline-skill) |
 | Check three product briefs for extraction errors | [Offline scoring script](brief-check/) |
@@ -56,7 +58,9 @@ Use `--list` alone to see all 27 model IDs. Run `python3 -B -m unittest discover
 
 For an account check, use a dedicated DarkAPI key with a spending limit. You can restrict **Allowed Models** to the model you need. Set the key as the local Postman environment value for `darkapi_read_key` and leave the shared value blank. The collection only sends GET requests. The variable name does not make the key read-only.
 
-Rerun **List available models** and look for the model ID your application expects. If you see `402 spend_limit_exceeded`, check whether the key’s limit is zero or exhausted. **Read account balance** can still work in either case.
+Run **Read account balance** first. A successful response with a zero balance confirms authentication. You can also use **Copy Command** on the cURL tab when you create a key. Paste the key only at the hidden terminal prompt.
+
+Then run **List available models** and look for the model ID your application expects. If you see `402 spend_limit_exceeded`, check whether the key’s limit is zero or exhausted. **Read account balance** can still work in either case.
 
 See the [client setup guide](client-setup.md) for Open WebUI, Cline and Aider. Sending a model prompt can incur a charge.
 
