@@ -9,9 +9,11 @@ You can check which models your key can see before sending a prompt. All three c
 | Model ID | The exact `id` of a text model your key can access, including the provider and slash |
 | Example ID | `deepseek/deepseek-v4.1-flash` if it appears for your key |
 
+Use a dedicated key. In **Create API Key**, set a **Spend Limit** and use **Security Scoping → Allowed Models** to restrict access to your chosen model. Leave the shared Postman value blank. The variable name `darkapi_read_key` does not make the key read-only.
+
 ### Choose a model before the first prompt
 
-1. Open the public catalog, choose a text model and check its input and output prices. Pick one with streaming for chat and tool support for Cline. [DarkAPI model catalog](https://darkapi.ai/models)
+1. Open the public catalog, choose a text model and check its input and output prices. Pick one with streaming for chat and tool support for Cline. [DarkAPI model catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=first_connection&utm_content=client_setup)
 2. To check access without generating text, import the linked collection into Postman. Give the active Postman environment a local secret variable named `darkapi_read_key`, enter your key there, then send **List available models**. Copy the model's `id` from the `data` array. The request uses `GET https://api.darkapi.ai/v1/models` with bearer authentication. [Download the first-connection collection](https://darkapi.ai/downloads/DarkAPI-First-Connection.postman_collection.json)
 3. Sending a prompt uses prepaid credit. A client may also request a title, additional reasoning or follow-up turns. You can compare the requests and costs in your account after the first reply. [DarkAPI usage](https://darkapi.ai/console/usage)
 
@@ -67,6 +69,7 @@ Look for the answer in the terminal. For example, entering `deepseek/deepseek-v4
 | What you see | What to check |
 | --- | --- |
 | HTTP 401 | Re-enter an active DarkAPI key. In a GUI key field, paste the key by itself. |
+| HTTP 402 with `spend_limit_exceeded` on model discovery | Check whether the key’s spend limit is zero or exhausted. This blocks `GET /v1/models` even when `GET /v1/balance` succeeds. |
 | HTTP 402 on a prompt | Check your prepaid balance and the selected model's price. |
 | HTTP 404 or unknown model | The base URL ends at `/v1`. Copy the exact model ID from your key's model list and include Aider's extra prefix only in its `--model` argument. |
 | A chat reply works but a Cline task fails | Check the model's listed tool support, the selected Cline mode and its context limit. |

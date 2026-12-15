@@ -9,7 +9,7 @@
       "key": "darkapi_read_key",
       "value": "",
       "type": "string",
-      "description": "Leave this collection value empty. Supply a local environment value for authenticated reads."
+      "description": "Leave this collection value empty. Set a dedicated DarkAPI key only in your local environment. The variable name does not make the key read-only. A zero or exhausted spend limit blocks the models request."
     }
   ],
   "item": [

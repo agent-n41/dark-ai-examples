@@ -1,6 +1,8 @@
 # Dark AI examples
 
-Start with a local test or a public endpoint before paying for a model request.
+Find a model for your project, connect a client, or test a workflow locally.
+
+**Start without a key.** [Preview the Python notebook](find-models.ipynb) or [open it in Colab](https://colab.research.google.com/github/agent-n41/dark-ai-examples/blob/main/find-models.ipynb). The notebook checks both services and filters their public catalogs. Try finding a vision model with tool calling and an image editor that supports a 4:5 crop. Change the crop to 1:1 and compare the IDs. No inference runs. Colab may ask you to sign in.
 
 | Task | Example |
 | --- | --- |
@@ -52,7 +54,11 @@ Use `--list` alone to see all 27 model IDs. Run `python3 -B -m unittest discover
 
 [Import the Postman collection](DarkAPI-First-Connection.postman_collection.json) and run its three GET requests in order. With no environment selected, expect HTTP 200 on health and HTTP 401 on models and balance. The latter two require authentication. The collection contains synthetic responses for comparison.
 
-To check your own account, set the local Postman environment value `darkapi_read_key` to a read-scoped key. Leave the shared value blank. Rerun the catalog request and look for the model ID your application expects. See the [client setup guide](client-setup.md) for Open WebUI, Cline and Aider. Sending a model prompt can incur a charge.
+For an account check, use a dedicated DarkAPI key with a spending limit. You can restrict **Allowed Models** to the model you need. Set the key as the local Postman environment value for `darkapi_read_key` and leave the shared value blank. The collection only sends GET requests. The variable name does not make the key read-only.
+
+Rerun **List available models** and look for the model ID your application expects. If you see `402 spend_limit_exceeded`, check whether the key’s limit is zero or exhausted. **Read account balance** can still work in either case.
+
+See the [client setup guide](client-setup.md) for Open WebUI, Cline and Aider. Sending a model prompt can incur a charge.
 
 [Watch the 40-second local demonstration](https://darkapi.ai/downloads/darkapi-first-request.mp4) · [Read the API documentation](https://darkapi.ai/docs?utm_source=github&utm_medium=examples&utm_campaign=first_connection)
 
@@ -65,7 +71,7 @@ Try the [six-shot example](darkgen-shot-list.csv). The grid photo needs a clean 
 3. Check **Copy into Studio** for your brief, exclusions, seed and the public Flow estimate. The workflow reads the published estimate and does not send the brief to the generation service.
 4. If you choose to use Studio, paste the fields and check its current estimate before deciding whether to pay for a run.
 
-[Watch the 22-second walkthrough](https://darkgen.ai/guides/packshot-brief/mobile-demo.mp4) · [Open the Studio form](https://darkgen.ai/app/product-ad-packshot-studio)
+[Watch the 22-second walkthrough](https://darkgen.ai/guides/packshot-brief/mobile-demo.mp4) · [Open the Studio form](https://darkgen.ai/app/product-ad-packshot-studio?utm_source=github&utm_medium=examples&utm_campaign=packshot&utm_content=studio_form)
 
 ## Try two independent edits
 
