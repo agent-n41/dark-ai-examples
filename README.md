@@ -9,6 +9,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
 | Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
+| Bring your own key | [Dify chat and embeddings](byok/#dify) · [LiteLLM chat](byok/#litellm) · [OpenClaw provider](byok/#openclaw) |
 | Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
 | Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
 | Budget a search index | [Compare three embedding models for 100,000 documents](https://darkapi.ai/guides/embedding-costs) |

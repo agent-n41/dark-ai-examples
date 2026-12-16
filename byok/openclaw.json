@@ -1,0 +1,21 @@
+{
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "darkapi": {
+        "baseUrl": "https://api.darkapi.ai/v1",
+        "apiKey": "${DARKAPI_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "deepseek/deepseek-v4.1-flash",
+            "name": "DeepSeek V4.1 Flash via DarkAPI",
+            "input": ["text"],
+            "contextWindow": 256000,
+            "maxTokens": 32768
+          }
+        ]
+      }
+    }
+  }
+}
