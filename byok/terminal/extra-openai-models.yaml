@@ -1,0 +1,4 @@
+- model_id: darkapi-flash
+  model_name: deepseek/deepseek-v4.1-flash
+  api_base: https://api.darkapi.ai/v1
+  api_key_name: darkapi

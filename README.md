@@ -10,6 +10,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Bring your own key | [Dify chat and embeddings](byok/#dify) · [LiteLLM chat](byok/#litellm) · [OpenClaw provider](byok/#openclaw) |
+| Try a terminal client without a key | [Pi and Simon Willison’s LLM](byok/terminal/) |
 | Set up a desktop chat client | [Cherry Studio](byok/desktop.md#cherry-studio) · [NextChat](byok/desktop.md#nextchat) |
 | Check vision, tools and token limits before a request | [Manual n8n workflow](n8n/) |
 | Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
