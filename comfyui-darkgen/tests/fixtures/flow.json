@@ -1,0 +1,23 @@
+{
+  "app": {
+    "slug": "product-ad-packshot-studio",
+    "url": "/app/product-ad-packshot-studio",
+    "flowId": "fixture",
+    "title": "Product Ad Packshot Studio",
+    "description": "Test fixture",
+    "isEnabled": true,
+    "runsCount": 0,
+    "estCostUsd": 0.123456,
+    "inputs": [
+      {"nodeId":"n1","nodeType":"prompt","label":"Product Brief","fieldType":"textarea","fieldKey":"text","defaultValue":"test product"},
+      {"nodeId":"n2","nodeType":"negative_prompt","label":"Exclude Artifacts","fieldType":"textarea","fieldKey":"text","defaultValue":"glare"},
+      {"nodeId":"n3","nodeType":"seed_bus","label":"Packshot Seed","fieldType":"number","fieldKey":"seed","defaultValue":202602}
+    ],
+    "creatorReferralCode": null,
+    "category": "Commercial",
+    "nodeCount": 8,
+    "models": ["google/imagen-4-ultra", "topaz/image-upscale-4k"],
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  }
+}

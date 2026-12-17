@@ -1,0 +1,10 @@
+{
+  "dry_run": true,
+  "model": "google/imagen-4-ultra",
+  "aspect_ratio": "1:1",
+  "resolution": "2K",
+  "n": 1,
+  "seed": 202602,
+  "prompt": "Square product photograph of one frosted amber pump bottle with a black collar. Set it on pale limestone. Rake soft afternoon light across the stone and bounce a warm fill into the shadows. Keep the product fully visible on the left and leave the right third clear for copy.",
+  "negative_prompt": "Extra products, fake lettering, watermarks, clipped edges, harsh glare."
+}
