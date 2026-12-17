@@ -1,0 +1,10 @@
+model_list:
+  - model_name: darkapi-chat
+    litellm_params:
+      model: openai/deepseek/deepseek-v4.1-flash
+      api_base: https://api.darkapi.ai/v1
+      api_key: os.environ/DARKAPI_KEY
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+router_settings:
+  num_retries: 0

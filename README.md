@@ -9,6 +9,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Plan a product photo without a checkpoint | [ComfyUI planner and workflow](comfyui-darkgen/) |
 | Compare image prices for your next batch | [Open WebUI price tool](open-webui/) · [See the two Studio renders](https://darkgen.ai/guides/nano-banana-2-vs-pro?utm_source=github&utm_medium=examples&utm_campaign=nano_compare&utm_content=price_tool#examples) |
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
+| Test routing, streaming and key isolation locally | [DarkAPI with LiteLLM Proxy](litellm-proxy/) |
 | Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Bring your own key | [Dify chat and embeddings](byok/#dify) · [LiteLLM chat](byok/#litellm) · [OpenClaw provider](byok/#openclaw) |

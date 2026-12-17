@@ -1,0 +1,2 @@
+litellm[proxy]==1.114.0
+a2a-sdk==1.4.1
