@@ -11,6 +11,8 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
 | Test routing, streaming and key isolation locally | [DarkAPI with LiteLLM Proxy](litellm-proxy/) |
 | Set up per-user keys and test chat locally | [DarkAPI with LibreChat](librechat/) |
+| Score two support tickets without a grading model | [DarkAPI with Promptfoo](promptfoo/) |
+| Validate a proposed order line before taking action | [DarkAPI with LangChain](langchain/) |
 | Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Bring your own key | [Dify chat and embeddings](byok/#dify) · [LiteLLM chat](byok/#litellm) · [OpenClaw provider](byok/#openclaw) |

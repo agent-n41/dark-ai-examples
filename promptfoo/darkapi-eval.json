@@ -1,0 +1,17 @@
+{
+  "description": "Classify support tickets with DarkAPI",
+  "prompts": ["Label the following ticket as billing or access. Return just the label. Ticket: {{ticket}}"],
+  "providers": [{
+    "id": "openai:chat:deepseek/deepseek-v4.1-flash",
+    "config": {
+      "apiBaseUrl": "https://api.darkapi.ai/v1",
+      "apiKeyEnvar": "DARKAPI_KEY",
+      "omitDefaults": true,
+      "max_tokens": 128
+    }
+  }],
+  "tests": [
+    { "vars": { "ticket": "I was charged twice for this month." }, "assert": [{ "type": "equals", "value": "billing" }] },
+    { "vars": { "ticket": "My password reset link expired." }, "assert": [{ "type": "equals", "value": "access" }] }
+  ]
+}

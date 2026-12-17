@@ -1,0 +1,6 @@
+{
+  "name": "darkapi-promptfoo-check",
+  "private": true,
+  "scripts": { "test": "node preflight.mjs" },
+  "devDependencies": { "promptfoo": "0.128.0" }
+}
