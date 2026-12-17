@@ -1,0 +1,17 @@
+{
+  "name": "darkapi-librechat-preflight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@librechat/agents": "4.2.31",
+    "librechat-data-provider": "0.8.531",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "@langchain/openai": "1.5.8"
+  },
+  "scripts": {
+    "test": "node preflight.mjs"
+  }
+}
