@@ -1,8 +1,8 @@
-"""Estimate standard uncached text costs from the bundled DarkAPI price table."""
+"""Estimate uncached text costs from the bundled DarkAPI price table."""
 
 import argparse
 import csv
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
 
@@ -21,6 +21,13 @@ def usd(amount):
     """Keep subcent costs visible and show at least two decimal places."""
     whole, _, fraction = format(amount, "f").partition(".")
     return whole + "." + fraction.rstrip("0").ljust(2, "0")
+
+
+def long_context(model, inputs):
+    # The bundled snapshot uses canonical IDs. The input count is per request.
+    return (inputs > 200_000 and model.startswith(("anthropic/", "google/"))) or (
+        inputs > 272_000 and model.startswith("openai/")
+    )
 
 
 def main():
@@ -58,18 +65,23 @@ def main():
     if args.input + max(args.output) > limit:
         parser.error(f"Input plus each reply must fit within {limit} total tokens.")
 
-    input_cost = args.input * Decimal(row["input_usd_per_million"])
-    output_rate = Decimal(row["output_usd_per_million"])
-    totals = [
-        args.requests * (input_cost + tokens * output_rate) / 1_000_000
-        for tokens in args.output
-    ]
+    tiered = long_context(args.model, args.input)
+    input_rate = Decimal(row["input_usd_per_million"]) * (2 if tiered else 1)
+    output_rate = Decimal(row["output_usd_per_million"]) * (Decimal("1.5") if tiered else 1)
+
+    def batch_cost(tokens):
+        # USD per million tokens equals microdollars per token.
+        micros = args.input * input_rate + tokens * output_rate
+        per_request = max(Decimal(1), micros.to_integral_value(rounding=ROUND_HALF_UP))
+        return args.requests * per_request / 1_000_000
+
+    totals = [batch_cost(tokens) for tokens in args.output]
     result = {
         "rates_as_of_utc": AS_OF,
-        "pricing": "Standard uncached text tokens only",
+        "pricing": "Long-context uncached text tokens" if tiered else "Standard uncached text tokens only",
         "model": args.model,
-        "input_usd_per_million": row["input_usd_per_million"],
-        "output_usd_per_million": row["output_usd_per_million"],
+        "input_usd_per_million": str(input_rate),
+        "output_usd_per_million": str(output_rate),
         "context_tokens": limit,
         "max_output_tokens": maximum,
         "requests": args.requests,

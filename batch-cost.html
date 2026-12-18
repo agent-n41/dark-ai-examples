@@ -30,7 +30,7 @@ footer{padding:10px 0 19px}footer p{max-width:85ch;margin-bottom:12px}#rates{dis
 <label>Input per request<input type="number" step="1" min="1" id="input" value="10000" required></label>
 <label>Output A<input type="number" step="1" min="0" id="outA" value="2000" required></label>
 <label>Output B<input type="number" step="1" min="0" id="outB" value="5000" required></label>
-</div><small>Enter average tokens per request. Include conversation history in the input.</small></div>
+</div><small>Include conversation history in each input. Group requests with similar input lengths.</small></div>
 <div class="output" aria-live="polite">
 <h2>Estimated batch cost · USD</h2>
 <p id="warning" role="alert" hidden></p>
@@ -40,7 +40,7 @@ footer{padding:10px 0 19px}footer p{max-width:85ch;margin-bottom:12px}#rates{dis
 <p id="difference"></p>
 </div></div></section>
 <small id="rates"></small>
-<footer><p>Estimate = requests × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000. Uses standard uncached prices. Extra services, discounts and any additional billed tokens are excluded. The same token limit may produce different results across models.</p>
+<footer><p>Claude and Gemini inputs above 200,000 tokens and OpenAI inputs above 272,000 tokens use 2× the input rate and 1.5× the output rate for that request. Each cost rounds to the nearest $0.000001, with a one-microdollar minimum, before multiplying by request count. Estimates exclude caching, discounts, route adjustments and extra services.</p>
 <a id="pricing" href="https://darkapi.ai/models">Check the current model price</a> &nbsp; · &nbsp; <a href="https://darkapi.ai/guides/token-cost.html">See a worked example</a> &nbsp; · &nbsp; <a href="https://darkapi.ai/api/v1/models">Source data</a></footer>
 <noscript>Enable JavaScript for the calculator or open the worked example.</noscript>
 </main><script>
@@ -48,15 +48,18 @@ const models=[{"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "
 const get=id=>document.getElementById(id)
 const count=x=>x.toLocaleString('en-US')
 function money(x){
- if(x>0 && x<0.000001)return 'Under $0.000001'
- return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:x<0.01?8:2})
+ return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6})
 }
 for(const m of models)get('model').add(new Option(m.name,m.id))
 function recalc(){
  const m=models[get('model').selectedIndex]
  const [n,i,a,b]=['calls','input','outA','outB'].map(k=>get(k).valueAsNumber)
  get('pricing').href='https://darkapi.ai/models?search='+encodeURIComponent(m.id)
- get('rates').textContent=m.name+' · $'+m.input+' input and $'+m.output+' output per million tokens. Up to '+count(m.max)+' output tokens and '+count(m.limit)+' total per request.'
+ const tiered=(i>200000 && /^(anthropic|google)\//.test(m.id)) || (i>272000 && m.id.startsWith('openai/'))
+ const inputRate=Math.round(m.input*1e6)*(tiered?2:1)
+ const outputRate=Math.round(m.output*1e6)*(tiered?1.5:1)
+ const tier=tiered?'Long-context':'Standard'
+ get('rates').textContent=m.name+' · '+tier+' · $'+inputRate/1e6+' input and $'+outputRate/1e6+' output per million tokens. Up to '+count(m.max)+' output tokens and '+count(m.limit)+' total per request.'
  let err=''
  if(![n,i,a,b].every(Number.isSafeInteger)||i<1||n<1||n>1e9||Math.min(a,b)<0)err='Use whole token counts and 1 to 1 billion requests. Input must be positive. Output may be zero.'
  else if(Math.max(a,b)>m.max)err='Reduce output to '+count(m.max)+' tokens per reply or less.'
@@ -65,15 +68,16 @@ function recalc(){
  get('warning').hidden=!err
  get('result').hidden=!!err
  if(err)return
- const cost=t=>n*(i*m.input+t*m.output)/1e6
+ const micros=t=>Math.max(1,Math.round((i*inputRate+t*outputRate)/1e6))
+ const cost=t=>n*micros(t)/1e6
  const top=cost(Math.max(a,b))
  for(const [letter,t] of [['A',a],['B',b]]){
    get('total'+letter).textContent=money(cost(t))
    get('label'+letter).textContent='Reply '+letter+' · '+count(t)+' output tokens'
    get('bar'+letter).style.width=(cost(t)/top*100)+'%'
  }
- const delta=money(Math.abs(b-a)*m.output*n/1e6)
- get('difference').textContent=a===b?'Both replies cost the same.':'Reply B costs '+(delta.startsWith('Under')?delta.toLowerCase():delta)+(b>a?' more':' less')+' across '+count(n)+(n===1?' request.':' requests.')
+ const delta=money(Math.abs(micros(b)-micros(a))*n/1e6)
+ get('difference').textContent=micros(a)===micros(b)?'Both replies cost the same.':'Reply B costs '+delta+(b>a?' more':' less')+' across '+count(n)+(n===1?' request.':' requests.')
 }
 function reset(){
  get('model').value='deepseek/deepseek-v4.1-flash'

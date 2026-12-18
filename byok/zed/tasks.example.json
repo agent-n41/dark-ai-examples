@@ -1,0 +1,14 @@
+[
+  {
+    "label": "DarkGen · Demo with offline image models",
+    "command": "python3",
+    "args": ["-I", "-S", "-B", "byok/zed/darkgen_catalog.py"],
+    "save": "none"
+  },
+  {
+    "label": "DarkGen · Check 21:9 in the public catalog",
+    "command": "python3",
+    "args": ["-I", "-S", "-B", "byok/zed/darkgen_catalog.py", "--public", "google/nano-banana-2", "google/nano-banana-pro"],
+    "save": "none"
+  }
+]

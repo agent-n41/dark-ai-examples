@@ -38,14 +38,38 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(self.result(batch(5000, 2000))["change_usd"], "-1.44")
         self.assertEqual(Decimal(self.result(batch(2000, 2000))["change_usd"]), 0)
 
-    def test_single_estimate_keeps_subcent_precision(self):
+    def test_positive_microdollar_minimum(self):
         result = self.result(batch(0, requests=1, inputs=1))
-        self.assertEqual(result["totals_usd"], ["0.00000012"])
+        self.assertEqual(result["totals_usd"], ["0.000001"])
         self.assertNotIn("change_usd", result)
+
+    def test_round_before_multiplying_by_request_count(self):
+        tiny = self.result(batch(0, 1, inputs=1, requests=10))
+        self.assertEqual(tiny["totals_usd"], ["0.00001", "0.00001"])
+        self.assertEqual(tiny["change_usd"], "0.00")
+        half = self.result(batch(0, inputs=10, requests=10, model="anthropic/claude-haiku-5.5"))
+        self.assertEqual(half["totals_usd"], ["0.00003"])
+
+    def test_context_rates_are_per_request_and_thresholds_are_exclusive(self):
+        for model, inputs, expected in [
+            ("google/gemini-4-neon", 200000, "0.24480"),
+            ("google/gemini-4-neon", 200001, "0.487202"),
+            ("anthropic/claude-haiku-5.5", 200001, "0.101876"),
+            ("openai/gpt-6-astra", 272000, "0.6624"),
+            ("openai/gpt-6-astra", 272001, "1.320005"),
+            (MODEL, 200001, "0.02448"),
+        ]:
+            with self.subTest(model=model, inputs=inputs):
+                result = self.result(batch(1000, model=model, requests=1, inputs=inputs))
+                self.assertEqual(Decimal(result["totals_usd"][0]), Decimal(expected))
+        long = self.result(batch(1000, 0, model="google/gemini-4-neon", requests=10, inputs=200001))
+        self.assertEqual(long["change_usd"], "-0.072")
+        self.assertEqual(Decimal(long["input_usd_per_million"]), Decimal("2.4"))
+        self.assertEqual(Decimal(long["output_usd_per_million"]), Decimal("7.2"))
 
     def test_exact_limits(self):
         result = self.result(batch(32768, inputs=256000 - 32768, requests=1_000_000_000))
-        self.assertEqual(Decimal(result["totals_usd"][0]), Decimal("42516480"))
+        self.assertEqual(Decimal(result["totals_usd"][0]), Decimal("42516000"))
 
     def test_invalid_inputs_return_no_estimate(self):
         for name, command in [

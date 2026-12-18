@@ -1,0 +1,26 @@
+{
+  "language_models": {
+    "openai_compatible": {
+      "darkapi": {
+        "api_url": "https://api.darkapi.ai/v1",
+        "available_models": [
+          {
+            "name": "deepseek/deepseek-v4.1-flash",
+            "display_name": "DarkAPI · DeepSeek V4.1 Flash",
+            "max_tokens": 256000,
+            "max_output_tokens": 512,
+            "capabilities": {
+              "tools": false,
+              "images": false,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false,
+              "chat_completions": true,
+              "interleaved_reasoning": false,
+              "max_tokens_parameter": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

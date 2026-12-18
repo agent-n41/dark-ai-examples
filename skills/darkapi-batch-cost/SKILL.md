@@ -19,4 +19,6 @@ python3 -I scripts/estimate.py --model deepseek/deepseek-v4.1-flash \
 
 Report the snapshot date, model, rates per million tokens and total USD for each reply length in order. The signed change is the second total minus the first. This example goes from $2.16 to $3.60, an increase of $1.44. Retain enough decimals for tiny workloads.
 
-The estimate covers standard uncached text tokens. Cache pricing, extra billed tokens, discounts and other services can change the bill. If the script rejects a workload, explain the failing limit and keep the requested counts intact. Average lengths can hide an oversized individual request.
+Group requests by input length. When a single request exceeds 200,000 input tokens for Claude or Gemini, or 272,000 for OpenAI, the calculator uses twice the input rate and 1.5 times the output rate for that entire request. The script reports the adjusted rates. Monthly totals do not trigger this change by themselves.
+
+Each uncached estimate rounds to the nearest $0.000001 per request, with a minimum of $0.000001, before multiplying by volume. Cache pricing, extra billed tokens, route adjustments, discounts and other services can change the bill. If the script rejects a workload, explain the failing limit and keep the requested counts intact. Average lengths can hide an oversized individual request.
