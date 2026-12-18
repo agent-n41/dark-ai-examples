@@ -21,6 +21,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Set up a desktop chat client | [Cherry Studio](byok/desktop.md#cherry-studio) · [NextChat](byok/desktop.md#nextchat) |
 | Set up chat in an editor or check image sizes offline | [CodeCompanion for Neovim](byok/codecompanion/) · [Zed chat and image ratios](byok/zed/) |
 | Audit a CSV of AI workloads against budgets and approved backups | [n8n form and sample report](n8n/workload-audit/) |
+| Prepare product shoots and flag missing approvals | [DarkGen shot list and printable review cards](n8n/packshot-review/) |
 | Check vision, tools and token limits before a request | [Manual n8n workflow](n8n/) |
 | Import a keyless desktop preset or add a custom endpoint | [Chatbox and Jan](byok/additional/) |
 | Set up editor chat or troubleshoot a custom endpoint | [Continue and SillyTavern](byok/continue-sillytavern/) |

@@ -6,6 +6,8 @@ A support workflow needs to read a screenshot and call a tool. The text model yo
 
 For a whole team, [upload a workload CSV and check costs and approved backups](workload-audit/). The form returns a report without making model calls.
 
+For product photography, [check a batch of products and prepare a printable shot list](packshot-review/). The template works offline.
+
 ## Run it
 
 1. In a new n8n workflow, choose **⋯ → Import from File** and select `check-model.json`. The workflow uses a manual trigger, Edit Fields, HTTP Request and Code.
