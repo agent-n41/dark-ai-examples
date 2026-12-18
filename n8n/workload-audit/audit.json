@@ -1,0 +1,454 @@
+{
+  "name": "Audit AI budgets and approved backup models with DarkAPI and n8n Forms",
+  "nodes": [
+    {
+      "id": "c4bbecb3-a7cb-5349-8dc2-596bdf3a160d",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -312
+      ],
+      "parameters": {
+        "content": "### How it works\n\nPlanning a batch of AI jobs? Upload one CSV to check whether each primary model and its approved backups fit the workload and budget.\n\nThis form validates your rows, then reads the public DarkAPI catalog once. It checks active routes, text chat support, required features and token limits. The downloadable report keeps a primary that fits and flags missing coverage. If a replacement is needed, it suggests the cheapest eligible backup you supplied.\n\nThe request sends no CSV values. No model runs and no settings change. Estimates use uncached list rates, including applicable long prompts. Actual usage, discounts and access can differ.\n\n### Setup\n\n1. Save the example as a UTF-8 CSV. Use short, unique workflow labels. Leave out prompts, secrets and customer details.\n2. Run the workflow and upload the file in the test form. No API key is needed.\n3. Open the download. Compare the candidate and remaining budget with each model check.\n\nKeep the test private. Before publishing, restrict form access and set execution retention and upload limits on your instance.",
+        "width": 530,
+        "height": 720,
+        "color": 1
+      }
+    },
+    {
+      "id": "9f00b292-bf5d-5195-b946-b33013eb65b0",
+      "name": "Upload guidance",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -312
+      ],
+      "parameters": {
+        "content": "## 1. Check the file\nUpload a CSV of up to 250 workloads and 128 KiB. Large files and invalid encodings go straight to an error report.",
+        "width": 680,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "0f2bba25-7867-5fc0-b432-22c9a68a6ba1",
+      "name": "Inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -312
+      ],
+      "parameters": {
+        "content": "## 2. Validate every record\nKeep record numbers for corrections. Repeated names invalidate both rows. Files with no usable records skip the catalog request.",
+        "width": 510,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "1a049aee-8450-56d5-a4c4-34eaf8780c39",
+      "name": "Model rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1210,
+        -312
+      ],
+      "parameters": {
+        "content": "## 3. Check budget and coverage\nCheck context, output and required features before comparing prices. A blank forecast needs review. No automatic failover occurs.",
+        "width": 720,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "4664b1de-bae0-5d03-9433-d8320ad8cc1c",
+      "name": "Download guidance",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1970,
+        -312
+      ],
+      "parameters": {
+        "content": "## 4. Download the decisions\nLook at INVALID_INPUT and NO_FIT first. Confirm the suggested backup before switching. Each budget covers one workload. Do not add a backup cost to the primary.",
+        "width": 510,
+        "height": 600,
+        "color": 7
+      }
+    },
+    {
+      "id": "1e8474df-772a-5c9a-a53f-793a857c0039",
+      "name": "CSV example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        332
+      ],
+      "parameters": {
+        "content": "### Save these three lines as workloads.csv\n```csv\nworkflow,primary,approved_fallbacks,calls,input_tokens,output_tokens,budget_usd,requires\nTicket labels,deepseek/deepseek-v4.1-flash,google/gemini-4-neon,1000,2000,500,6,tools\nCatalog photos,deepseek/deepseek-v4.1-flash,google/gemini-4-neon|anthropic/claude-sonnet-5.5,10000,2000,500,45,vision\n```\nThe first workload needs tools. The second requires vision and permits two backups. Check why each candidate qualifies.",
+        "width": 1360,
+        "height": 276,
+        "color": 7
+      }
+    },
+    {
+      "id": "d3584e13-b9eb-5bc3-9d5b-4cb45d5a2d86",
+      "name": "Input rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        332
+      ],
+      "parameters": {
+        "content": "### Change the example\n\nEnter calls per period and tokens per request. Include message overhead. Use a USD budget for the same period. Separate up to five alternative IDs with `|`. For `requires`, use `tools`, `vision` or `streaming` joined with `|`. Blank means none.",
+        "width": 1140,
+        "height": 276,
+        "color": 7
+      }
+    },
+    {
+      "id": "482a9521-8f86-562c-8335-4ca7d81ea406",
+      "name": "Upload a workload plan",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        -16
+      ],
+      "parameters": {
+        "formTitle": "Check AI budgets and backup coverage",
+        "formDescription": "Upload a UTF-8 CSV for up to 250 workloads (128 KiB). Use anonymous labels. Omit prompts, personal data and keys. The report uses public DarkAPI rates. No model calls are made.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "AI workflow CSV",
+              "fieldName": "data",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "cd03e9d3-fae2-5a3d-8b79-db77efabc02b",
+      "name": "Check size and encoding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -16
+      ],
+      "parameters": {
+        "jsCode": "// Reject files outside this planning exercise before parsing any rows.\nconst item = $input.first();\nconst reject = fileIssue => [{json:{fileIssue}}];\nif (!/\\.csv$/i.test(item.binary?.data?.fileName || '')) return reject('Choose a CSV file.');\nconst data = await this.helpers.getBinaryDataBuffer(0, 'data');\nif (data.length > 131072) return reject('Split this file into uploads of at most 128 KiB.');\nif (!data.length) return reject('Add the header and at least one workload.');\nif (data.includes(0) || data.toString('utf8').includes('\\uFFFD')) return reject('Save as UTF-8 CSV without binary data.');\nreturn [item];\n"
+      }
+    },
+    {
+      "id": "80524fd8-b55a-560e-9462-59fb5482cf35",
+      "name": "Can we read the file?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -16
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "id": "9a9444eb-6d44-53bd-9ab6-f3b4fc6fbac8",
+              "leftValue": "={{ !$json.fileIssue }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5ac8894e-98aa-5ea0-9b80-0cba65d77e26",
+      "name": "Read CSV as ordered fields",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        732,
+        -112
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "headerRow": false,
+          "includeEmptyCells": true,
+          "enableBOM": true,
+          "maxRowCount": 252
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "98394fe1-5879-504f-8a9c-094bfa863958",
+      "name": "Validate and group workloads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        48
+      ],
+      "parameters": {
+        "jsCode": "// Header parsing is positional. Never allow an uploaded header to become an object key.\nconst schema = 'workflow,primary,approved_fallbacks,calls,input_tokens,output_tokens,budget_usd,requires'.split(',');\nconst records = $input.all().map(i => i.json);\nconst single = rows => [{json:{rows, canCheck:rows.some(r => !r.issue)}}];\nconst invalid = issue => single([{record:0, issue}]);\nif (records[0].fileIssue) return invalid(records[0].fileIssue);\nif (records.some(i => !Array.isArray(i.row))) return invalid('Check the delimiter, quotes and column count. Use eight CSV fields per record.');\nconst [header, ...data] = records.map(i => i.row.map(c => String(c).trim()));\nif (header.length !== schema.length || schema.some((key,i) => header[i] !== key)) return invalid('Use the exact header in the example, in the same order.');\nif (!data.length) return invalid('Add at least one workload below the header.');\nif (data.length > 250) return invalid('Split this file into batches of up to 250 workloads.');\nconst counts = new Map();\nfor (const [label] of data) counts.set(label.toLowerCase(), (counts.get(label.toLowerCase()) || 0) + 1);\nconst validModel = id => /^[A-Za-z0-9][A-Za-z0-9._:-]{0,62}\\/[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(id);\nconst integer = s => /^[1-9]\\d{0,7}$/.test(s);\nconst unpack = s => s ? s.split('|').map(v => v.trim()) : [];\nconst rows = data.map(([label,primary,backups,calls,input,output,usd,features], i) => {\n  const record = i + 2;\n  const workflow = /^[a-zA-Z0-9][a-zA-Z0-9 .,()_/-]{0,63}$/.test(label) ? label : '';\n  // Only return allowlisted labels. Never echo an invalid model, raw cell or parser exception.\n  const fail = issue => ({record,workflow,issue});\n  if (!workflow) return fail('Use a short ASCII name starting with a letter or digit.');\n  if (counts.get(label.toLowerCase()) !== 1) return fail('Give each workflow a unique name.');\n  const alternatives = unpack(backups);\n  const ids = [primary,...alternatives];\n  if (!ids.every(validModel)) return fail('Use provider/model IDs separated by | and leave unused alternatives empty.');\n  if (alternatives.length > 5 || new Set(ids).size !== ids.length) return fail('Use at most five different backups and omit the primary from that list.');\n  if (![calls,input,output].every(integer)) return fail('Calls and tokens must be positive whole numbers up to 99999999.');\n  if (!/^(0|[1-9]\\d{0,7})(\\.\\d{1,6})?$/.test(usd)) return fail('Use an unformatted USD budget with at most six decimal places.');\n  const [whole,fraction=''] = usd.split('.');\n  const budget = Number(whole)*1000000 + Number(fraction.padEnd(6,'0'));\n  const requires = unpack(features);\n  if (!requires.every(s => ['tools','vision','streaming'].includes(s)) || new Set(requires).size !== requires.length) return fail('List tools, vision or streaming once each, separated by |.');\n  return {record,workflow,ids,calls:+calls,input:+input,output:+output,budget,requires};\n});\nreturn single(rows);\n"
+      }
+    },
+    {
+      "id": "cc96600b-d569-5cc6-95b1-61de00fe68f6",
+      "name": "Any valid workloads?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1272,
+        48
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "id": "1dac51a0-32d9-5249-921a-97fa812e3eba",
+              "leftValue": "={{ $json.canCheck }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3558583d-74df-5c2b-89a2-c66b7e0de628",
+      "name": "Get the public model catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1500,
+        -112
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://darkapi.ai/api/v1/models",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "333cdf25-c417-5521-b45f-21efb036aca9",
+      "name": "Compare eligible models and costs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1730,
+        48
+      ],
+      "parameters": {
+        "jsCode": "const {rows,canCheck} = $('Validate and group workloads').first().json;\nconst response = $input.first().json;\nconst catalog = canCheck && response.statusCode === 200 && Array.isArray(response.body?.models) ? response.body.models : [];\nconst usable = catalog.length > 0 && catalog.every(m => typeof m?.id === 'string');\nconst flags = {tools:'supportsTools', vision:'supportsVision', streaming:'supportsStreaming'};\nconst positive = n => Number.isSafeInteger(n) && n > 0;\nconst money = n => n == null ? '' : Math.floor(n/1e6) + '.' + String(n%1e6).padStart(6,'0');\n\n// Use half-up rounding once per request, then multiply by volume. Keep intermediate amounts exact.\nfunction forecast(m,r) {\n  const id = m.id.toLowerCase();\n  const threshold = /^(google|anthropic)\\//.test(id) || /claude|gemini/.test(id) ? 200000\n    : /^openai\\/|gpt-|^o[134](?:-|$)/.test(id) ? 272000 : Infinity;\n  const long = r.input > threshold;\n  const rates = [m.retailInputPer1mUsd,m.retailOutputPer1mUsd];\n  if (!rates.every(n => Number.isFinite(n) && positive(Math.round(n*1e6)))) return null;\n  const [a,b] = rates.map(n => BigInt(Math.round(n*1e6)));\n  const weighted = BigInt(r.input)*a*(long?4n:2n) + BigInt(r.output)*b*(long?3n:2n);\n  const perCall = (weighted + 1000000n)/2000000n;\n  const total = Number((perCall || 1n)*BigInt(r.calls));\n  return positive(total) ? {total,long} : null;\n}\n\nfunction check(id,r) {\n  const matches = catalog.filter(m => m.id === id);\n  const problem = reason => ({id,reason,fit:false});\n  if (!matches.length) return problem('ID not listed');\n  if (matches.length !== 1) return problem('duplicate catalog ID');\n  const m = matches[0];\n  if (m.isEnabled !== true || !positive(m.activeProvidersCount) || !positive(m.activePoolKeysCount)) return problem('no confirmed active route');\n  if (m.category !== 'text' || m.billingUnit !== 'tokens_1m') return problem('outside text chat scope');\n  if (![m.contextWindow,m.gatewayMaxOutputTokens].every(positive)) return problem('unknown token limits');\n  const issues = [];\n  if (r.input+r.output > m.contextWindow) issues.push('context exceeded');\n  if (r.output > Math.min(32768,m.gatewayMaxOutputTokens)) issues.push('output limit exceeded');\n  for (const f of r.requires) if (m[flags[f]] !== true) issues.push(f+' unavailable or unknown');\n  if (issues.length) return problem(issues.join(', '));\n  const price = forecast(m,r);\n  if (!price) return problem('check rates or volume');\n  const fit = price.total <= r.budget;\n  return {id,...price,fit,reason:(fit?'fits':'over budget') + (price.long?' (long context)':'')};\n}\n\nreturn rows.map(r => {\n  const out = {record:r.record,workflow:r.workflow || '',decision:'',action:'',budget_usd:money(r.budget),\n    primary:r.ids?.[0] || '',primary_estimate_usd:'',primary_check:'',best_approved_backup:'',\n    backup_estimate_usd:'',backup_checks:'',candidate:'',candidate_estimate_usd:'',remaining_usd:''};\n  if (r.issue) {\n    out.decision = 'INVALID_INPUT';\n    out.action = r.issue;\n  } else if (!usable) {\n    out.decision = 'CATALOG_UNAVAILABLE';\n    out.action = 'Retry when the catalog is available. No price or availability was assumed.';\n  } else {\n    const [main,...backups] = r.ids.map(id => check(id,r));\n    out.primary_check = main.reason;\n    out.primary_estimate_usd = money(main.total);\n    out.backup_checks = backups.map(b => b.id+' '+b.reason+(b.total==null?'':' $'+money(b.total))).join(' | ') || 'none listed';\n    const best = backups.filter(b => b.fit).sort((a,b) => a.total-b.total)[0];\n    out.best_approved_backup = best?.id || '';\n    out.backup_estimate_usd = money(best?.total);\n    // Keep an eligible primary. Suggest a replacement only within the uploader's approved set.\n    const candidate = main.fit ? main : best;\n    if (candidate) {\n      out.candidate = candidate.id;\n      out.candidate_estimate_usd = money(candidate.total);\n      out.remaining_usd = money(r.budget-candidate.total);\n    }\n    const [decision,action] = main.fit\n      ? best ? ['KEEP','Confirm access to the primary and test the backup before production.']\n             : ['NO_BACKUP','Primary fits. Add or review an approved backup.']\n      : best ? ['REVIEW_SWITCH','Test the approved alternative and confirm quality before changing routes.']\n             : ['NO_FIT','No confirmed fit. Review model IDs, limits, usage and budget.'];\n    Object.assign(out,{decision,action});\n  }\n  return {json:out};\n});\n"
+      }
+    },
+    {
+      "id": "a99ce918-2c51-50a0-9a34-e882586a8eda",
+      "name": "Create the audit CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2032,
+        48
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "workload-audit.csv"
+        }
+      }
+    },
+    {
+      "id": "4b29e7fe-ea75-5a06-8e6d-555d1e8c67f9",
+      "name": "Return the report to the uploader",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2272,
+        48
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "inputDataFieldName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Upload a workload plan": {
+      "main": [
+        [
+          {
+            "node": "Check size and encoding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check size and encoding": {
+      "main": [
+        [
+          {
+            "node": "Can we read the file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can we read the file?": {
+      "main": [
+        [
+          {
+            "node": "Read CSV as ordered fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate and group workloads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CSV as ordered fields": {
+      "main": [
+        [
+          {
+            "node": "Validate and group workloads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and group workloads": {
+      "main": [
+        [
+          {
+            "node": "Any valid workloads?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any valid workloads?": {
+      "main": [
+        [
+          {
+            "node": "Get the public model catalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compare eligible models and costs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the public model catalog": {
+      "main": [
+        [
+          {
+            "node": "Compare eligible models and costs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare eligible models and costs": {
+      "main": [
+        [
+          {
+            "node": "Create the audit CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the audit CSV": {
+      "main": [
+        [
+          {
+            "node": "Return the report to the uploader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

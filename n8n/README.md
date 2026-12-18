@@ -4,6 +4,8 @@ A support workflow needs to read a screenshot and call a tool. The text model yo
 
 [Download the workflow JSON](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/n8n/check-model.json) · [Inspect the nodes](check-model.json) · [Browse the model catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=client_setup_2612&utm_content=n8n_model_check)
 
+For a whole team, [upload a workload CSV and check costs and approved backups](workload-audit/). The form returns a report without making model calls.
+
 ## Run it
 
 1. In a new n8n workflow, choose **⋯ → Import from File** and select `check-model.json`. The workflow uses a manual trigger, Edit Fields, HTTP Request and Code.

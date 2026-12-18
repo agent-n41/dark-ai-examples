@@ -1,0 +1,6 @@
+﻿record,workflow,decision,action,budget_usd,primary,primary_estimate_usd,primary_check,best_approved_backup,backup_estimate_usd,backup_checks,candidate,candidate_estimate_usd,remaining_usd
+2,Ticket labels,KEEP,Confirm access to the primary and test the backup before production.,6.000000,deepseek/deepseek-v4.1-flash,0.480000,fits,google/gemini-4-neon,4.800000,google/gemini-4-neon fits $4.800000,deepseek/deepseek-v4.1-flash,0.480000,5.520000
+3,Catalog photos,REVIEW_SWITCH,Test the approved alternative and confirm quality before changing routes.,45.000000,deepseek/deepseek-v4.1-flash,,vision unavailable or unknown,anthropic/claude-sonnet-5.5,40.500000,google/gemini-4-neon over budget $48.000000 | anthropic/claude-sonnet-5.5 fits $40.500000,anthropic/claude-sonnet-5.5,40.500000,4.500000
+4,"Legal, long documents",NO_FIT,"No confirmed fit. Review model IDs, limits, usage and budget.",10.000000,google/gemini-4-neon,13.728000,over budget (long context),,,deepseek/deepseek-v4.1-flash context exceeded,,,
+5,Helpdesk,NO_BACKUP,Primary fits. Add or review an approved backup.,0.098300,google/gemini-4-neon,0.098300,fits,,,none listed,google/gemini-4-neon,0.098300,0.000000
+6,Embeddings,NO_FIT,"No confirmed fit. Review model IDs, limits, usage and budget.",3.000000,openai/text-embedding-3-small,,outside text chat scope,,,none listed,,,

@@ -1,0 +1,6 @@
+workflow,primary,approved_fallbacks,calls,input_tokens,output_tokens,budget_usd,requires
+Ticket labels,deepseek/deepseek-v4.1-flash,google/gemini-4-neon,1000,2000,500,6,tools
+Catalog photos,deepseek/deepseek-v4.1-flash,google/gemini-4-neon|anthropic/claude-sonnet-5.5,10000,2000,500,45,vision
+"Legal, long documents",google/gemini-4-neon,deepseek/deepseek-v4.1-flash,20,280000,2000,10,streaming
+Helpdesk,google/gemini-4-neon,,10,4096,1024,0.098300,tools|streaming
+Embeddings,openai/text-embedding-3-small,,10,100,35,3,
