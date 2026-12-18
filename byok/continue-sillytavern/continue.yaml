@@ -1,0 +1,12 @@
+name: DarkAPI Chat
+version: 1.0.0
+schema: v1
+models:
+  - name: DarkAPI DeepSeek Flash
+    provider: openai
+    model: deepseek/deepseek-v4.1-flash
+    apiBase: https://api.darkapi.ai/v1
+    apiKey: '${{ secrets.DARKAPI_API_KEY }}'
+    roles:
+      - chat
+    useLegacyCompletionsEndpoint: false

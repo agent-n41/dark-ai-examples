@@ -17,7 +17,7 @@ python -I preflight.py
 
 ## Use it in your app
 
-**Calling the function sends text to DarkAPI and can spend credit.** Review [model pricing](https://darkapi.ai/models) first. Use a dedicated spend-limited key in `DARKAPI_KEY` through your application’s secret manager. Check your environment for tracing or proxy settings before handling private data.
+**Calling the function sends text to DarkAPI and can spend credit.** Review [model pricing](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=client_setup_2612&utm_content=langchain_models) first. Use a dedicated spend-limited key in `DARKAPI_KEY` through your application’s secret manager. Check your environment for tracing or proxy settings before handling private data.
 
 ```python
 from order import extract_order

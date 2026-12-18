@@ -1,0 +1,1 @@
+{"name":"darkapi-ai-sdk-example","private":true,"type":"module","scripts":{"test":"node --test example.test.mjs"},"dependencies":{"@ai-sdk/openai-compatible":"3.0.109","ai":"7.1.14"}}

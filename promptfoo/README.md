@@ -21,7 +21,7 @@ The test disables sharing and updates. Its local proxy drops outbound tunnels, i
 
 ## Optional live evaluation
 
-**The next command sends the two sample tickets to DarkAPI and can spend credit.** Check [pricing](https://darkapi.ai/models) and set a dedicated spend-limited `DARKAPI_KEY` through a secret manager first. The live CLI runs outside the test’s proxy. Promptfoo can send an opt-out acknowledgment even with telemetry disabled.
+**The next command sends the two sample tickets to DarkAPI and can spend credit.** Check [pricing](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=client_setup_2612&utm_content=promptfoo_models) and set a dedicated spend-limited `DARKAPI_KEY` through a secret manager first. The live CLI runs outside the test’s proxy. Promptfoo can send an opt-out acknowledgment even with telemetry disabled.
 
 ```sh
 PROMPTFOO_INSECURE_SSL=false PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 \

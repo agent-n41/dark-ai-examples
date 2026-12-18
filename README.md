@@ -6,6 +6,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 
 | Task | Example |
 | --- | --- |
+| Stream a product brief and handle an interrupted reply | [DarkAPI with the Vercel AI SDK](vercel-ai-sdk/) |
 | Plan a product photo without a checkpoint | [ComfyUI planner and workflow](comfyui-darkgen/) |
 | Compare image prices for your next batch | [Open WebUI price tool](open-webui/) · [See the two Studio renders](https://darkgen.ai/guides/nano-banana-2-vs-pro?utm_source=github&utm_medium=examples&utm_campaign=nano_compare&utm_content=price_tool#examples) |
 | Read a simulated stream and catch a rejected key | [OpenCode and Python](opencode/) |
@@ -19,6 +20,8 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Try a terminal client without a key | [Pi and Simon Willison’s LLM](byok/terminal/) |
 | Set up a desktop chat client | [Cherry Studio](byok/desktop.md#cherry-studio) · [NextChat](byok/desktop.md#nextchat) |
 | Check vision, tools and token limits before a request | [Manual n8n workflow](n8n/) |
+| Import a keyless desktop preset or add a custom endpoint | [Chatbox and Jan](byok/additional/) |
+| Set up editor chat or troubleshoot a custom endpoint | [Continue and SillyTavern](byok/continue-sillytavern/) |
 | Configure a client | [Page Assist](page-assist.md) · [Open WebUI](client-setup.md#open-webui) · [Cline](client-setup.md#cline-in-vs-code) · [Aider](client-setup.md#aider-in-the-terminal) |
 | Estimate a batch | [Interactive token calculator](https://darkapi.ai/guides/token-cost.html?utm_source=github&utm_medium=examples&utm_campaign=batch_cost) |
 | Budget a search index | [Compare three embedding models for 100,000 documents](https://darkapi.ai/guides/embedding-costs) |

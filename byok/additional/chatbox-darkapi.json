@@ -1,0 +1,15 @@
+{
+  "id": "darkapi.ai",
+  "name": "DarkAPI",
+  "type": "openai",
+  "settings": {
+    "apiHost": "https://api.darkapi.ai",
+    "apiPath": "/v1/chat/completions",
+    "models": [
+      {
+        "modelId": "deepseek/deepseek-v4.1-flash",
+        "type": "chat"
+      }
+    ]
+  }
+}
