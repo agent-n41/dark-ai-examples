@@ -1,0 +1,5 @@
+opencollection: 1.0.0
+info:
+  name: DarkAPI and DarkGen product catalog budget
+  version: 1.0.0
+  summary: Check whether copy for 1,000 listings and two 1K product drafts per listing fit a $50 split budget. Public model catalogs only.

@@ -1,0 +1,47 @@
+info:
+  name: Check 2,000 portrait product drafts against $45
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: https://darkgen.ai/api/v1/models
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  scripts:
+    - type: tests
+      code: |-
+        test("Nano Banana 2 supports 4:5 text-to-image drafts within budget", function () {
+          const id = "google/nano-banana-2";
+          const rows = res.body.models.filter(m => m.id === id && m.isEnabled);
+          expect(rows.length, "Enabled entries matching " + id).to.equal(1);
+          const m = rows[0];
+          expect(m.category).to.equal("image");
+          expect(m.billingUnit).to.equal("per_image");
+          expect(m.capabilities).to.include("t2i");
+          expect(m.aspectRatios).to.include("4:5");
+          expect(m.retailUnitUsd).to.be.a("number").above(0);
+          const micros = Math.round(m.retailUnitUsd * 1000000);
+          expect(micros / 1000000).to.equal(m.retailUnitUsd);
+          const total = 2000 * micros;
+          expect(Number.isSafeInteger(total)).to.equal(true);
+          const label = "2,000 1K portrait drafts at $" + m.retailUnitUsd + " each = $" + (total / 1000000).toFixed(3);
+          console.log(label);
+          expect(total, label + " exceeds $45. Review the current rates.").to.be.at.most(45000000);
+        });
+
+settings:
+  timeout: 15000
+  followRedirects: false
+
+docs: |-
+  Check the image budget for two separate 1K portrait drafts per product. The price uses the base rate per completed image.
+  This request sends no prompt or source photo. It never submits a generation job.
+  [Compare example images and resolutions](https://darkgen.ai/guides/nano-banana-2-vs-pro#examples)

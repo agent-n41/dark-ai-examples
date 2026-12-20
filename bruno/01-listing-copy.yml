@@ -1,0 +1,55 @@
+info:
+  name: Check 1,000 listing descriptions against $5
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: https://darkapi.ai/api/v1/models
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  scripts:
+    - type: tests
+      code: |-
+        test("Claude Sonnet 5.5 can fit the text and budget", function () {
+          const id = "anthropic/claude-sonnet-5.5";
+          const rows = res.body.models.filter(m => m.id === id && m.isEnabled);
+          expect(rows.length, "Enabled entries matching " + id).to.equal(1);
+          const m = rows[0];
+          expect(m.category).to.equal("text");
+          expect(m.billingUnit).to.equal("tokens_1m");
+          expect(m.contextWindow).to.be.at.least(2500);
+          expect(m.gatewayMaxOutputTokens).to.be.at.least(500);
+          function rate(x) {
+            expect(x).to.be.a("number").above(0);
+            const micros = Math.round(x * 1000000);
+            expect(Number.isSafeInteger(micros)).to.equal(true);
+            expect(micros / 1000000).to.equal(x);
+            return micros;
+          }
+          const input = rate(m.retailInputPer1mUsd);
+          const output = rate(m.retailOutputPer1mUsd);
+          const perCall = Math.max(1, Math.round((2000 * input + 500 * output) / 1000000));
+          const total = 1000 * perCall;
+          expect(Number.isSafeInteger(total)).to.equal(true);
+          const label = "1,000 descriptions at 2,000 input and 500 output tokens each = $" + (total / 1000000).toFixed(3);
+          console.log(label);
+          expect(total, label + " exceeds $5. Review the current rates.").to.be.at.most(5000000);
+        });
+
+settings:
+  timeout: 15000
+  followRedirects: false
+
+docs: |-
+  Estimate the text budget for 1,000 product listings with one standard uncached request per listing.
+  The test reads the public catalog only. It submits no product descriptions or model requests.
+  The $5 allowance is separate from the $45 allowance for image drafts.
+  [Check input and output rates](https://darkapi.ai/models/anthropic/claude-sonnet-5.5)

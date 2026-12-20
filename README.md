@@ -14,6 +14,8 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Set up per-user keys and test chat locally | [DarkAPI with LibreChat](librechat/) |
 | Score two support tickets without a grading model | [DarkAPI with Promptfoo](promptfoo/) |
 | Validate a proposed order line before taking action | [DarkAPI with LangChain](langchain/) |
+| Check whether 1,000 descriptions and 2,000 image drafts fit $50 | [Bruno budget checks](bruno/) · [Fetch in Bruno](https://fetch.usebruno.com?url=https://github.com/agent-n41/dark-ai-examples.git) · [Download ZIP](https://darkapi.ai/downloads/Dark-AI-Bruno.zip) |
+| Browse the OpenAPI files without signing in | [DarkAPI in Redoc](https://redocly.github.io/redoc/?url=https%3A%2F%2Fdarkapi.ai%2Fopenapi.json&nocors) · [DarkGen in Redoc](https://redocly.github.io/redoc/?url=https%3A%2F%2Fdarkgen.ai%2Fopenapi.json&nocors) |
 | Find a model or check a Studio estimate without a key | [Postman walkthrough](#compare-models-in-postman) |
 | Check a hosted API connection | [Postman collection](#check-an-api-connection) |
 | Bring your own key | [Dify chat and embeddings](byok/#dify) · [LiteLLM chat](byok/#litellm) · [OpenClaw provider](byok/#openclaw) |
