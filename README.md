@@ -6,6 +6,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 
 | Task | Example |
 | --- | --- |
+| Choose the built-in DarkAPI provider in Fabric | [Fabric v1.4.619 setup](https://darkapi.ai/guides/openai-compatible-clients.html#fabric) · [Release notes](https://github.com/danielmiessler/Fabric/releases/tag/v1.4.619) |
 | Stream a product brief and handle an interrupted reply | [DarkAPI with the Vercel AI SDK](vercel-ai-sdk/) |
 | Plan a product photo without a checkpoint | [ComfyUI planner and workflow](comfyui-darkgen/) |
 | Compare image prices for your next batch | [Open WebUI price tool](open-webui/) · [See the two Studio renders](https://darkgen.ai/guides/nano-banana-2-vs-pro?utm_source=github&utm_medium=examples&utm_campaign=nano_compare&utm_content=price_tool#examples) |
@@ -73,7 +74,17 @@ Use `--list` alone to see all 27 model IDs. Run `python3 -B -m unittest discover
 
 ## Compare models in Postman
 
-[Download the public collection](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/Dark-AI-Public.postman_collection.json) or [review the JSON](Dark-AI-Public.postman_collection.json). Import it into Postman with no environment selected. Send any request and open **Visualize** in the response.
+[Download the public collection](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/Dark-AI-Public.postman_collection.json) or [review the JSON](Dark-AI-Public.postman_collection.json). Import it into Postman with no environment selected.
+
+You can inspect the saved responses before sending anything. Each example uses selected public fields captured on December 20, 2026.
+
+| Example | What to check |
+| --- | --- |
+| Mistral Large 4 and Claude Sonnet 5.5 | For 10,000 input and 2,000 output tokens, multiply the two per-million rates by 0.01 and 0.002 respectively, then add. At the saved rates, Mistral costs $0.00928 and Sonnet costs $0.018 before cache discounts. |
+| FLUX.3 Klein and Nano Banana 2 | Both list `4:5` and `i2i`. Only Klein lists `inpaint` in this pair. |
+| Product Ad Packshot Studio | The example lists the three field labels and a $0.2223 estimate for the whole workflow. Check the current quote before running it. |
+
+For a current comparison, send each public request and open its visualization.
 
 1. **Compare vision models.** See what 10,000 input and 2,000 output tokens would cost before cache discounts. The list requires vision, tool calling, a 128k context window and room for 4,096 output tokens.
 2. **Find a portrait editor.** See which image editors list a 4:5 crop and which also support inpainting.
@@ -89,7 +100,7 @@ For an account check, use a dedicated DarkAPI key with a spending limit. You can
 
 Run **Read account balance** first. A successful response with a zero balance confirms authentication. You can also use **Copy Command** on the cURL tab when you create a key. Paste the key only at the hidden terminal prompt.
 
-Then run **List available models** and look for the model ID your application expects. If you see `402 spend_limit_exceeded`, check whether the key’s limit is zero or exhausted. **Read account balance** can still work in either case.
+Then run **List available models** and look for the model ID your application expects. If you see [`402 spend_limit_exceeded`](https://darkapi.ai/guides/openai-compatible-clients.html#key-limit), check whether the key’s limit is zero or exhausted. **Read account balance** can still work in either case.
 
 See the [client setup guide](client-setup.md) for Open WebUI, Cline and Aider. Sending a model prompt can incur a charge.
 

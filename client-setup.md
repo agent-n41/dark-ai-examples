@@ -14,7 +14,7 @@ Use a dedicated key. In **Create API Key**, set a **Spend Limit** and use **Secu
 ### Choose a model before the first prompt
 
 1. Open the public catalog, choose a text model and check its input and output prices. Pick one with streaming for chat and tool support for Cline. [DarkAPI model catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=first_connection&utm_content=client_setup)
-2. [Import the Postman collection](https://darkapi.ai/downloads/DarkAPI-First-Connection.postman_collection.json). Set `darkapi_read_key` as a **local** secret in your active environment. Run **Read account balance** first. HTTP 200 confirms authentication even with a $0 balance or a $0 spending limit.
+2. [Import the Postman collection](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/DarkAPI-First-Connection.postman_collection.json). Set `darkapi_read_key` as a **local** secret in your active environment. Run **Read account balance** first. HTTP 200 confirms authentication even with a $0 balance or a $0 spending limit.
 3. Run **List available models**. Copy the model’s `id` from the `data` array. If the key has a zero or exhausted spending limit, this step can return `402 spend_limit_exceeded` even when the balance check succeeds.
 4. Sending a prompt uses prepaid credit. A client may also request a title, additional reasoning or follow-up turns. [Check the requests and costs](https://darkapi.ai/console/usage) after the first reply.
 
@@ -34,6 +34,10 @@ with urllib.request.urlopen(request, timeout=15) as response:
         print(model["id"])
 PYTHON
 ```
+
+### Using Fabric
+
+[Fabric v1.4.619](https://github.com/danielmiessler/Fabric/releases/tag/v1.4.619) includes a DarkAPI provider. Run `fabric --setup`, choose **DarkAPI** and enter your dedicated key locally. The provider sets `https://api.darkapi.ai/v1` for Chat Completions. [Check the setup and endpoint](https://darkapi.ai/guides/openai-compatible-clients.html#fabric) before sending a billable prompt.
 
 ## Open WebUI
 
@@ -70,7 +74,7 @@ Look for the answer in the terminal. For example, entering `deepseek/deepseek-v4
 | What you see | What to check |
 | --- | --- |
 | HTTP 401 | Re-enter an active DarkAPI key. In a GUI key field, paste the key by itself. |
-| HTTP 402 with `spend_limit_exceeded` on model discovery | Check whether the key’s spend limit is zero or exhausted. This blocks `GET /v1/models` even when `GET /v1/balance` succeeds. |
+| HTTP 402 with `spend_limit_exceeded` on model discovery | Check whether the key’s spend limit is zero or exhausted. A key at its limit can still read `GET /v1/balance`. [Check the key’s spending limit](https://darkapi.ai/guides/openai-compatible-clients.html#key-limit) before adding funds. |
 | HTTP 402 on a prompt | Check your prepaid balance and the selected model's price. |
 | HTTP 404 or unknown model | The base URL ends at `/v1`. Copy the exact model ID from your key's model list and include Aider's extra prefix only in its `--model` argument. |
 | A chat reply works but a Cline task fails | Check the model's listed tool support, the selected Cline mode and its context limit. |

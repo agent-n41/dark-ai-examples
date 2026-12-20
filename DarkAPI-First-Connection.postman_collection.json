@@ -136,7 +136,14 @@
             "type": "text/javascript",
             "exec": [
               "if (pm.variables.get(\"darkapi_read_key\")) {",
-              "    pm.test(\"List available models accepts the supplied key\", function () {",
+              "    pm.test(\"List available models returns an accessible catalog\", function () {",
+              "        if (pm.response.code === 402) {",
+              "            let code;",
+              "            try { code = pm.response.json().error.code; } catch (_) { /* Keep the original status check below. */ }",
+              "            if (code === \"spend_limit_exceeded\") {",
+              "                throw new Error(\"402 spend_limit_exceeded. Run Read account balance to check the key. Review its spend limit in Console. Adding funds cannot reset the limit. https://darkapi.ai/guides/openai-compatible-clients.html#key-limit\");",
+              "            }",
+              "        }",
               "        pm.response.to.have.status(200);",
               "        const body = pm.response.json();",
               "        pm.expect(body.object).to.equal(\"list\");",
@@ -242,6 +249,51 @@
             }
           ],
           "body": "{\n  \"error\": {\n    \"type\": \"authentication_error\",\n    \"code\": \"missing_api_key\",\n    \"message\": \"Missing API key.\"\n  }\n}"
+        },
+        {
+          "name": "Synthetic 402 · key spending limit reached",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{darkapi_read_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.darkapi.ai/v1/models",
+              "protocol": "https",
+              "host": [
+                "api",
+                "darkapi",
+                "ai"
+              ],
+              "path": [
+                "v1",
+                "models"
+              ]
+            }
+          },
+          "status": "Payment Required",
+          "code": 402,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": {\n    \"message\": \"API key spend limit reached. Increase limit or create a new key.\",\n    \"type\": \"insufficient_quota\",\n    \"param\": null,\n    \"code\": \"spend_limit_exceeded\"\n  }\n}"
         }
       ]
     },
