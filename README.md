@@ -6,6 +6,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 
 | Task | Example |
 | --- | --- |
+| Translate a single text request between Chat Completions, Responses and Messages | [Offline JSON converter](#convert-a-text-request) |
 | Choose the built-in DarkAPI provider in Fabric | [Fabric v1.4.619 setup](https://darkapi.ai/guides/openai-compatible-clients.html#fabric) · [Release notes](https://github.com/danielmiessler/Fabric/releases/tag/v1.4.619) |
 | Rehearse a streamed tool call and a rejected key | [Hermes Agent with DarkAPI](hermes/) |
 | Search three DarkGen guides with one embedding batch | [DarkAPI with LlamaIndex](llamaindex/) |
@@ -40,6 +41,14 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Plan a product gallery | [Six-shot CSV](darkgen-shot-list.csv) · [Brief builder and n8n](#prepare-a-product-photo-without-generating-one) |
 | Keep two branches open | [Git worktree lab](#try-two-independent-edits) |
 | Request a media quote from an assistant | [DarkGen Studio MCP](https://github.com/agent-n41/darkgen-mcp#first-session) |
+
+## Convert a text request
+
+[Download the converter](https://raw.githubusercontent.com/agent-n41/dark-ai-examples/main/request-converter.html) and save it as `request-converter.html`. Open the saved file in your browser. Select **Responses** to put the prompt in `input`, or **Messages** to put the instruction in `system`. **Copy JSON** copies only the request body.
+
+The converter accepts one text prompt, an optional system instruction, a model identifier and an explicit token limit from 1 to 32,768. Input is limited to 64,000 characters. Use sample data and leave out keys and private content. Requests with extra fields, tool calls, attachments or multiple turns require manual conversion.
+
+No model is called. Sending the result to a live endpoint costs money. Check the [API documentation](https://darkapi.ai/docs) and [estimate the cost](https://darkapi.ai/guides/token-cost.html) first. Model capabilities and output limits vary.
 
 ## Try an offline skill
 

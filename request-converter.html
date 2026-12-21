@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Chat Completions, Responses and Messages JSON converter · DarkAPI</title>
+<meta name="description" content="Convert one text request between Chat Completions, Responses and Messages locally. Keep the system instruction, prompt and token limit. No API key required.">
+<style>:root{color-scheme:dark;--edge:#29292f;--muted:#a6a6b0;--accent:#56e69b;--code:ui-monospace,"SFMono-Regular",Consolas,monospace;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#060607;color:#f6f6f8}
+*{box-sizing:border-box}body{margin:0}main{width:min(1150px,93%);margin:auto}header,.bar,.actions,.tools,.tag,.brand,footer,nav,.url{display:flex;align-items:center;gap:12px}
+header,footer,.bar,.actions{justify-content:space-between}header{height:74px;border-bottom:1px solid var(--edge)}.brand{font-size:20px;letter-spacing:-.7px;font-weight:650;gap:10px}svg{width:37px;height:37px}
+.tag{font:12px var(--code);color:#c3c4c9;gap:8px}i{display:inline-block;width:7px;height:7px;border-radius:10px;background:var(--accent);box-shadow:0 0 12px #56e69b55}
+h1{font-size:clamp(34px,4.4vw,55px);font-weight:550;letter-spacing:-.052em;line-height:1.04;margin:44px 0 12px}
+p{margin:0;color:#b8b8c2;line-height:1.6}.work{margin:28px 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+section,aside{min-width:0;border:1px solid var(--edge);background:#101012;border-radius:16px;padding:14px}.bar{min-height:38px;gap:4px;margin-bottom:12px}
+label{font-weight:550;padding-left:4px}.tools{gap:4px}button{background:none;border:1px solid transparent;color:#c5c6ce;border-radius:8px;font:inherit;font-weight:520;font-size:13px;padding:8px 11px;cursor:pointer;line-height:1.4}
+button:hover,a:hover{color:white;background:#202025}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #70e9af;outline-offset:2px}button[aria-pressed=true],#reset{color:#fff;border-color:#39393f;background:linear-gradient(#2c2c31,#19191c)}
+.target button{flex:1 0 auto;padding-inline:5px}.actions{gap:8px}textarea{width:100%;display:block;resize:vertical;min-height:220px;height:310px;appearance:none;border:1px solid #26262b;border-radius:9px;background:#060607;color:#dddde5;padding:17px;font:13px/1.6 var(--code);overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 12px}
+#out{color:#f5f5f6}small{display:block;color:var(--muted);font-size:13px;padding-left:4px}#hint{padding-top:8px}.error{color:#ffb5a4}.ok{color:#9edbbd}
+#copy{color:#09090a;background:#fafafa;font-weight:650;min-width:108px;flex-shrink:0}#copy:hover{background:#dcdce1}#copy:disabled{opacity:.42;cursor:default}
+aside{padding:18px 22px;background:#0b0b0d}.url{font:14px var(--code);overflow-wrap:anywhere}.url strong{font:600 11px var(--code);color:var(--accent);background:#0d281c;border:1px solid #16442e;padding:5px 8px;border-radius:6px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:16px 0 0;border-top:1px solid var(--edge);padding-top:14px}dt{font-size:12px;color:var(--muted)}dd{min-width:0;font:13px/1.5 var(--code);margin:4px 0 0;overflow-wrap:anywhere}
+footer{padding:20px 2px 50px;flex-wrap:wrap;font-size:13px}a{color:#ececf1;text-decoration:none;padding:6px 0;border-bottom:1px solid #39393e}
+@media(max-width:900px){.work{grid-template-columns:1fr}main{max-width:680px}textarea{font-size:14px;height:295px}dl{grid-template-columns:1fr;gap:10px}dl div{display:flex;gap:12px;align-items:baseline;justify-content:space-between}dd{text-align:right}h1{margin-top:30px}}
+@media(max-width:525px){main{width:94%}.bar span{display:none}header{height:62px}h1{margin:26px 0 10px}.work{margin-top:18px}button{padding:9px 7px;font-size:12px}.bar{margin-bottom:9px}.brand{font-size:18px}.tag,dt{font-size:11px}aside,section{padding:10px}textarea{font-size:13px;padding:10px;height:280px}label{font-size:13px}.url{font-size:12px;gap:7px}dd{font-size:12px}#hint{padding-top:0}.actions{min-height:40px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#000000" stroke="#27272A" stroke-width="2"/>
+  <path
+    d="M12 16H39.5C41.2 16 42.8 16.8 43.8 18.2L52.8 30.8C54.1 32.6 54.1 35 52.8 36.8L46.8 45.2C45.8 46.6 44.2 47.4 42.5 47.4H35.5L42.8 37.2C43.7 36 43.7 34.4 42.8 33.2L37.4 25.8C36.6 24.7 35.3 24 33.9 24H17.8L12 16Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M21 31H27.8C29.3 31 30.1 32.7 29.2 33.9L24.4 40.5C23.5 41.7 24.4 43.4 25.9 43.4H37.8L31.4 52.2C30.4 53.6 28.8 54.4 27.1 54.4H20.4C18.7 54.4 17.1 53.6 16.1 52.2L11.2 45.4C10 43.7 10 41.4 11.2 39.7L17.6 32.4C18.4 31.5 19.7 31 21 31Z"
+    fill="#FFFFFF"
+  />
+</svg>
+DarkAPI</div><div class="tag"><i></i>Local preview</div></header>
+<h1>Request converter</h1>
+<p>Move a single text prompt between three API formats. Conversion runs locally and makes no model calls.</p>
+<div class="work">
+<section>
+<div class="bar"><label for="in">Request body</label><div class="tools"><button id="clear">Clear</button><button id="reset">Use example</button></div></div>
+<textarea id="in" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="hint state" wrap="soft"></textarea>
+<small id="hint">Paste JSON only. Leave out keys, headers and private data.</small>
+</section>
+<section>
+<div class="bar target" role="group" aria-label="Convert to"><button data-type="chat">Chat<span> Completions</span></button><button data-type="responses">Responses</button><button data-type="messages">Messages</button></div>
+<textarea readonly id="out" spellcheck="false" aria-label="Converted JSON" aria-describedby="state"></textarea>
+<div class="actions"><small id="state" role="status"></small><button id="copy">Copy JSON</button></div>
+</section></div>
+<aside aria-label="Endpoint details"><div class="url"><strong>POST</strong><code id="route"></code></div>
+<dl><div><dt>Authentication</dt><dd id="auth"></dd></div><div><dt>Output limit</dt><dd id="limit"></dd></div><div><dt>Read the reply</dt><dd id="selector"></dd></div></dl></aside>
+<footer><p>Check model support and limits before sending. Live requests use your paid balance.</p>
+<nav><a href="https://darkapi.ai/docs">API docs ↗</a><a href="https://darkapi.ai/guides/token-cost.html">Estimate cost ↗</a></nav></footer>
+</main><script>'use strict';
+const formats = {
+  chat: {name: 'Chat Completions', path: 'chat/completions', read: 'choices[0].message.content', field: 'max_tokens'},
+  responses: {name: 'Responses', path: 'responses', read: 'output[].content[].text', field: 'max_output_tokens'},
+  messages: {name: 'Messages', path: 'messages', read: 'content[].text', field: 'max_tokens'}
+};
+const example = {
+  model: 'anthropic/claude-sonnet-5.5',
+  messages: [
+    {role:'system', content:'Reply with one label. Choose billing, support or sales.'},
+    {role:'user', content:'Where can I get my last invoice?'}
+  ],
+  max_tokens: 32
+};
+function check(valid, error) { if (!valid) throw Error(error); }
+function parseBody(raw) {
+  check(raw.trim(), 'Paste a JSON body or use the example.');
+  check(raw.length <= 64000, 'Use a smaller example of up to 64,000 characters.');
+  let obj;
+  try { obj=JSON.parse(raw); } catch {throw Error('Check the JSON syntax. Paste only the body, without headers or a code fence.');}
+  check(obj && Object.getPrototypeOf(obj)===Object.prototype, 'Expected one request object.');
+  // JSON.parse alone accepts duplicate properties and keeps only the last.
+  const scopes=[];
+  for(const [s] of raw.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)) {
+    if(s==='{') scopes.push(new Set());
+    else if(s==='}') scopes.pop();
+    else if(s.endsWith(':')) {
+      const field=JSON.parse(s.slice(0,-1)),keys=scopes.at(-1);
+      check(!keys.has(field),'A field appears twice. Remove duplicate fields first.');
+      keys.add(field);
+    }
+  }
+  const fields=(o,keys)=>check(Object.keys(o).every(k=>keys.includes(k)), 'Extra fields detected. Only text, model, instructions and an output limit are supported.');
+  const text=v=>typeof v==='string' && v.trim().length>0 && !/[\uD800-\uDFFF]/u.test(v);
+  check(text(obj.model)&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,150}$/.test(obj.model), 'Include a valid model identifier.');
+  const response=Object.hasOwn(obj,'input');
+  fields(obj,response ? ['model','instructions','input','max_output_tokens'] : ['model','system','messages','max_tokens','max_completion_tokens']);
+  let instruction=response?obj.instructions:obj.system;
+  const list=response?obj.input:obj.messages;
+  let prompt;
+  if (typeof list==='string' && response) prompt=list;
+  else {
+    check(Array.isArray(list) && list.length>=1 && list.length<=2, 'Use one user message with an optional system instruction.');
+    for(const entry of list){
+      check(entry && typeof entry==='object' && !Array.isArray(entry),'Use plain text messages with role and content.');
+      fields(entry,['role','content']);
+    }
+    if(list.length===2){
+      check(!response,'For Responses, use a top-level instructions field and one user message.');
+      check(!response && instruction===undefined && list[0].role==='system','Use one system instruction followed by one user message.');
+      instruction=list[0].content;
+      check(text(instruction),'The system instruction must be text.');
+    }
+    check(list.at(-1).role==='user','End with a user message.');
+    prompt=list.at(-1).content;
+  }
+  check(text(prompt),'Use one nonempty text prompt. Attachments and blocks require a separate request.');
+  if(instruction!==undefined) check(text(instruction) && instruction===instruction.trim(), 'Remove blank instructions or leading and trailing spaces in the instruction.');
+  const secret=/\b(?:sk-dark-|dg_live_|sk-[a-z0-9_-]{9,}|bearer\s+\S+|(?:dk|dg)_[a-z0-9]{12,})/i;
+  check(![obj.model,prompt,instruction].some(v=>typeof v==='string' && secret.test(v)), 'Remove keys, tokens and account IDs before converting.');
+  const caps=['max_output_tokens','max_tokens','max_completion_tokens'].filter(k=>Object.hasOwn(obj,k));
+  check(caps.length===1,'Set exactly one output limit. Use max_output_tokens for Responses or max_tokens for Chat and Messages.');
+  check(!Object.hasOwn(obj,'system') || caps[0]==='max_tokens', 'Use max_tokens with a top-level system instruction.');
+  const cap=obj[caps[0]];
+  check(Number.isSafeInteger(cap)&&cap>=1&&cap<=32768,'Use a whole number between 1 and 32,768 for the output limit.');
+  return {model:obj.model,prompt,instruction,cap};
+}
+function renderBody({model,prompt,instruction,cap},type){
+  check(Object.hasOwn(formats,type),'Select an output format.');
+  const user={role:'user',content:prompt};
+  if(type==='responses')return {model,...(instruction?{instructions:instruction}:{}),input:prompt,max_output_tokens:cap};
+  const msgs=[user];
+  if(type==='chat'&&instruction) msgs.unshift({role:'system',content:instruction});
+  return {model,...(type==='messages'&&instruction?{system:instruction}:{}),messages:msgs,max_tokens:cap};
+}
+const el=id=>document.getElementById(id);
+let selected='responses', revision=0;
+const input=el('in'), output=el('out'), copy=el('copy');
+const pretty=obj=>JSON.stringify(obj,null,2);
+function update() {
+  revision++;
+  copy.textContent='Copy JSON';
+  copy.disabled=true;
+  output.value='';
+  el('state').textContent='';
+  const f=formats[selected];
+  for(const b of document.querySelectorAll('[data-type]'))b.setAttribute('aria-pressed',String(b.dataset.type===selected));
+  el('route').textContent='https://api.darkapi.ai/v1/'+f.path;
+  el('selector').textContent=f.read;
+  el('auth').textContent=selected==='messages'?'x-api-key + anthropic-version 2023-06-01':'Authorization · Bearer';
+  el('limit').textContent=f.field;
+  try {
+    const data=parseBody(input.value);
+    const result=renderBody(data,selected);
+    const formatted=pretty(result);
+    output.value=formatted.length<=64000 ? formatted : JSON.stringify(result);
+    el('state').className='ok';
+    el('state').textContent='Text preserved · '+data.cap.toLocaleString('en-US')+' token limit';
+    if (output.value.length>64000) el('state').textContent+=' · Shorten the prompt before converting this output again.';
+    copy.disabled=false;
+  }catch(error){
+    el('state').className='error';
+    el('state').textContent=error.message;
+  }
+}
+input.addEventListener('input',update);
+el('reset').onclick=()=>{input.value=pretty(example);update()};
+el('clear').onclick=()=>{input.value='';update();input.focus()};
+for(const b of document.querySelectorAll('[data-type]'))b.onclick=()=>{selected=b.dataset.type;update()};
+copy.onclick=async()=>{
+  if (!output.value || copy.disabled) return;
+  const n=revision;
+  try {
+    await navigator.clipboard.writeText(output.value);
+    if(n===revision){copy.textContent='Copied';setTimeout(()=>{if(n===revision)copy.textContent='Copy JSON'},2000)}
+  } catch {
+    if(n===revision){output.focus(); output.select();copy.textContent='Use Ctrl/Cmd+C'}
+  }
+};
+function fit() {
+  for(const field of [input,output]){
+    field.style.height='auto';
+    field.style.height=Math.ceil(Math.max(245,Math.min(460,field.scrollHeight+3)))+'px';
+  }
+  if(innerWidth>900)input.style.height=output.style.height=Math.max(input.offsetHeight,output.offsetHeight)+'px';
+}
+el('reset').click();
+fit();
+window.addEventListener('resize',fit);
+el('reset').addEventListener('click',fit);
+for(const b of document.querySelectorAll('[data-type]'))b.addEventListener('click',fit);
+</script></body></html>
