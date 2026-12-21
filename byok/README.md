@@ -12,7 +12,7 @@ Before sending a request, [check which models your key can use](../client-setup.
 
 ## Dify
 
-In Dify's [OpenAI-API-compatible plugin](https://marketplace.dify.ai/plugin/langgenius/openai_api_compatible), add separate entries for the two model types. [Check both IDs in the catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=client_setup_2612&utm_content=dify_models). Validation can consume balance.
+In Dify's [OpenAI-API-compatible plugin](https://marketplace.dify.ai/plugin/langgenius/openai_api_compatible), find **DarkAPI** in the gateway examples table. Add the chat and embedding models separately. [Check both IDs in the catalog](https://darkapi.ai/models?utm_source=github&utm_medium=guide&utm_campaign=client_setup_2612&utm_content=dify_models). Validation can consume balance.
 
 | Field | Chat | Document search |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ In Dify's [OpenAI-API-compatible plugin](https://marketplace.dify.ai/plugin/lang
 
 Enter the dedicated key in **API Key**. Keep the slash in each model ID. Test with sample text before connecting a document library.
 
-**If chat works but embeddings return 404**, open the embedding model's settings. With plugin 0.0.89 the text adapter adds `/embeddings` to the base you supply. With `/v1` in the base, it calls `/v1/embeddings`. A bare host sends it to `/embeddings`. The base should end at `/v1`.
+**If chat works but embeddings return 404**, check the embedding model’s own API Base URL. Set it to `https://api.darkapi.ai/v1`. Dify appends `/embeddings`, so the final path is `/v1/embeddings`. A bare host produces the wrong path.
 
 ## LiteLLM
 
