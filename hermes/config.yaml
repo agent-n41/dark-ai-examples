@@ -1,0 +1,11 @@
+model:
+  provider: custom:darkapi
+  default: deepseek/deepseek-v4.1-flash
+providers:
+  darkapi:
+    api: https://api.darkapi.ai/v1
+    key_env: DARKAPI_KEY
+    transport: chat_completions
+    models:
+      deepseek/deepseek-v4.1-flash:
+        context_length: 256000

@@ -7,6 +7,7 @@ Find a model for your project, connect a client, or test a workflow locally.
 | Task | Example |
 | --- | --- |
 | Choose the built-in DarkAPI provider in Fabric | [Fabric v1.4.619 setup](https://darkapi.ai/guides/openai-compatible-clients.html#fabric) · [Release notes](https://github.com/danielmiessler/Fabric/releases/tag/v1.4.619) |
+| Rehearse a streamed tool call and a rejected key | [Hermes Agent with DarkAPI](hermes/) |
 | Search three DarkGen guides with one embedding batch | [DarkAPI with LlamaIndex](llamaindex/) |
 | Stream a product brief and handle an interrupted reply | [DarkAPI with the Vercel AI SDK](vercel-ai-sdk/) |
 | Plan a product photo without a checkpoint | [ComfyUI planner and workflow](comfyui-darkgen/) |
