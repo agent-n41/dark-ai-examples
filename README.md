@@ -47,7 +47,15 @@ Find a model for your project, connect a client, or test a workflow locally.
 | [DarkAPI batch cost](skills/darkapi-batch-cost/SKILL.md) | Compare 2,000 and 5,000 token replies on DeepSeek V4.1 Flash for 1,000 requests with 10,000 input tokens each. |
 | [DarkGen shot list](skills/darkgen-shot-list/SKILL.md) | Plan a square shop photo and a wide banner for one smoked glass bottle with a silver cap. Keep the lighting fixed and leave the left half of the banner clear for a headline. |
 
-Review the files, then choose one [Skills CLI](https://www.skills.sh/docs/cli) command in your project. These examples disable installer telemetry.
+**Preview without installing a skill.** From a clone of this repository, run the following command with Node.js 22.20+ on macOS or Linux. The first run may download the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add).
+
+```sh
+DISABLE_TELEMETRY=1 npx skills@1.12.1 add . --list
+```
+
+Look for `darkapi-batch-cost` and `darkgen-shot-list`. This checks the local files even when directory search has no results. You can also [run the calculator](#compare-two-reply-lengths) or [open the six-shot CSV](skills/darkgen-shot-list/references/darkgen-shot-list.csv) directly.
+
+**Optional install.** Review the files, then choose one command in your project. These examples disable installer telemetry.
 
 ```sh
 DISABLE_TELEMETRY=1 npx skills add agent-n41/dark-ai-examples --skill darkapi-batch-cost
